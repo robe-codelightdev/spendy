@@ -26,6 +26,7 @@ spendy/
 │   │   ├── manifest.ts
 │   │   ├── sw.ts
 │   │   └── layout.tsx
+│   ├── proxy.ts                    # Next.js proxy: Supabase session refresh (no auth redirects)
 │   │
 │   ├── features/                   # VERTICAL FEATURE SLICES
 │   │   ├── auth/
@@ -47,7 +48,7 @@ spendy/
 │       │   └── ports/              # Observability, FeatureFlags, ExchangeRateProvider, Clock
 │       ├── infrastructure/
 │       │   ├── db/                 # Drizzle client, schema.ts, audit-columns.ts, migrations/
-│       │   ├── supabase/           # browser, server & middleware SSR clients
+│       │   ├── supabase/           # Public config, browser/server clients & proxy session refresh
 │       │   ├── observability/      # ConsoleObservability, SentryAxiomObservability
 │       │   ├── feature-flags/      # EnvFeatureFlags
 │       │   ├── exchange-rates/     # StaticExchangeRateProvider
@@ -77,6 +78,15 @@ spendy/
    - All feature slices are registered in `FeatureFlagKey` (`budgets`, `expenses`, `catalogs`, `profile`, `multi_currency_snapshot`).
    - Operational slice flags are checked at entry boundaries (`page.tsx` / Server Actions).
    - Temporary release flags (e.g., `multi_currency_snapshot`) must be removed once stabilized in production.
+
+## Supabase SSR
+
+- `src/shared/infrastructure/supabase/config.ts`: validates public env (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`).
+- `src/shared/infrastructure/supabase/browser-client.ts`: browser client factory (`createSupabaseBrowserClient`).
+- `src/shared/infrastructure/supabase/server-client.ts`: request-scoped server client factory (`createSupabaseServerClient`) using async `cookies()`; read-only cookie writes are tolerated in Server Components.
+- `src/shared/infrastructure/supabase/update-session.ts`: proxy session refresh (`updateSupabaseSession`) that calls `getClaims()` and propagates refreshed cookies/headers.
+- `src/proxy.ts`: Next.js proxy entry point; delegates to `updateSupabaseSession`, excludes static/internal assets, and performs no auth redirects.
+- With `cacheComponents` enabled, reading cookies makes routes dynamic; do not cache session reads.
 
 ## Related Documentation
 

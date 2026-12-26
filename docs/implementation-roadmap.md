@@ -36,9 +36,9 @@ Split into small, independently reviewable changes:
 - [x] `currencies` seed migration.
 - [x] Verification of policies and seed data.
 
-### 0.6 Supabase SSR clients — `phase-0-6-supabase-ssr`
+### 0.6 Supabase SSR clients — `phase-0-6-supabase-ssr` (done)
 
-- [ ] Browser, server, and middleware Supabase SSR clients.
+- [x] Supabase public config (`config.ts`), browser client (`browser-client.ts`), request-scoped server client (`server-client.ts`) with read-only Server Component cookie tolerance, and proxy session refresh (`update-session.ts` + `src/proxy.ts`) calling `getClaims()` with no auth redirects; with `cacheComponents`, session reads stay dynamic.
 
 ### 0.7 i18n setup — `phase-0-7-i18n`
 
