@@ -50,6 +50,8 @@ spendy/
 │       │   ├── supabase/           # browser, server & middleware SSR clients
 │       │   ├── observability/      # ConsoleObservability, SentryAxiomObservability
 │       │   ├── feature-flags/      # EnvFeatureFlags
+│       │   ├── exchange-rates/     # StaticExchangeRateProvider
+│       │   ├── clock/              # SystemClock
 │       │   └── i18n/               # next-intl config & messages (es.json, en.json)
 │
 ├── tests/
