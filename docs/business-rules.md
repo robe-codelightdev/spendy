@@ -1,0 +1,31 @@
+# Core Business Rules (Invariants)
+
+1. **Monthly Budgets (`Year + Month + Category`):**
+   - Budgets are scoped per user, calendar year, month (`1..12`), and category.
+   - **Lazy Initialization:** When accessing a `(year, month)` period that has no rows in `monthly_budgets` yet, the backend automatically initializes the month inside a database transaction by copying the allocated amounts from the most recent prior period (or falling back to `categories.default_budget_cents` for active categories where `deleted_at IS NULL`).
+2. **Historical Immutability:**
+   - Users can edit `allocated_amount_cents` for the **current** `(year, month)` (evaluated in the user's `profile.timezone`).
+   - Past closed months (`year < currentYear || (year === currentYear && month < currentMonth)`) are strictly **read-only** for budget allocations. Any mutation attempt must be rejected by the domain/use-case with `ClosedBudgetPeriodError`.
+3. **Expense Imputation by Occurrence Date (Timezone-Aware):**
+   - Every expense has an editable `expense_occurred_at` timestamp (stored in UTC).
+   - Because users often log weekend expenses that occurred on a Thursday belonging to the previous month, the backend converts `expense_occurred_at` to the user's `profile.timezone` (e.g., `America/Montevideo`) to derive `budget_year` and `budget_month`.
+   - Expenses **always** deduct from the budget of `(budget_year, budget_month)` derived from `expense_occurred_at`, never from `created_at`.
+4. **Overdrafts Allowed:**
+   - Saving or editing an expense is **always allowed**, even if total spending exceeds `allocated_amount_cents` (resulting in a negative remaining balance). Never add `CHECK (remaining >= 0)` constraints.
+5. **Multi-Currency with Immutable Base Snapshot:**
+   - All monetary amounts are stored as integer/bigint **cents** (`_cents`) to eliminate floating-point errors.
+   - Global `currencies` catalog is system-managed (`UYU`, `USD`, `EUR`, `ARS`, `BRL`, etc.). Users have an immutable `base_currency_id` (default `UYU`) set on profile creation.
+   - Every expense stores:
+     - `amount_cents` + `currency_id` (original receipt amount/currency).
+     - `exchange_rate` (`numeric(12, 6)`, defaults to `'1.000000'` when `currency_id === base_currency_id`, or fetched via `ExchangeRateProvider` with manual user override).
+     - `base_amount_cents` + `base_currency_id` (pre-calculated snapshot in user's base currency at write time: `Math.round(amountCents * exchangeRate)`).
+   - Monthly budget totals and remaining balances are always aggregated using `SUM(base_amount_cents)`.
+6. **Soft-Delete & Full Auditability:**
+   - Catalogs (`categories`, `payment_methods`) and `expenses` never execute hard `DELETE` statements; they use soft-delete (`deleted_at`, `deleted_by`).
+   - All business tables enforce Row Level Security (RLS) in Supabase (`auth.uid() = user_id`) and store full audit metadata (`created_at`, `created_by`, `updated_at`, `updated_by`, `deleted_at`, `deleted_by`).
+
+## Related Documentation
+
+- [Architecture & folder structure](architecture.md)
+- [Database schema](database-schema.md)
+- [Coding conventions](coding-conventions.md)
