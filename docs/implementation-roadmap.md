@@ -24,11 +24,11 @@ Split into small, independently reviewable changes:
 - [x] Initial adapters: `ConsoleObservability`, `EnvFeatureFlags`, `StaticExchangeRateProvider`, `SystemClock`.
 - [x] Unit tests for the initial adapters.
 
-### 0.4 Database schema — `phase-0-4-database-schema`
+### 0.4 Database schema — `phase-0-4-database-schema` (done)
 
-- [ ] Drizzle `schema.ts` with all tables and audit columns.
-- [ ] Drizzle client (postgres driver, `prepare: false`).
-- [ ] Initial SQL migration generated and applied.
+- [x] Drizzle `schema.ts` with all tables and audit columns.
+- [x] Drizzle client (postgres driver, `prepare: false`).
+- [x] Initial SQL migration generated and applied.
 
 ### 0.5 Database RLS and seed — `phase-0-5-database-rls-seed`
 
