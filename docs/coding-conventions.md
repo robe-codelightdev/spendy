@@ -31,5 +31,6 @@
 ## Related Documentation
 
 - [Architecture & folder structure](architecture.md)
+- [Commit conventions](commit-conventions.md)
 - [Database schema](database-schema.md)
 - [PWA & security guardrails](pwa-security.md)

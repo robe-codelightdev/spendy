@@ -29,6 +29,7 @@ Read the relevant document before changing code:
 - [Business rules & invariants](docs/business-rules.md)
 - [Database schema](docs/database-schema.md)
 - [Coding conventions](docs/coding-conventions.md)
+- [Commit conventions](docs/commit-conventions.md)
 - [PWA & security guardrails](docs/pwa-security.md)
 - [OpenSpec project index](openspec/project.md)
 
