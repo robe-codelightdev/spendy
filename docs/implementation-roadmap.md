@@ -18,11 +18,11 @@ Split into small, independently reviewable changes:
 - [x] `Result<T, E>`, `DomainError`, `Money`, `YearMonth`.
 - [x] Unit tests for the shared kernel.
 
-### 0.3 Shared ports — `phase-0-3-shared-ports`
+### 0.3 Shared ports — `phase-0-3-shared-ports` (done)
 
-- [ ] Ports: `Observability`, `FeatureFlags` (with `FeatureFlagKey`), `Clock`, `ExchangeRateProvider`.
-- [ ] Initial adapters: `ConsoleObservability`, `EnvFeatureFlags`, `StaticExchangeRateProvider`.
-- [ ] Unit tests for the initial adapters.
+- [x] Ports: `Observability`, `FeatureFlags` (with `FeatureFlagKey`), `Clock`, `ExchangeRateProvider`.
+- [x] Initial adapters: `ConsoleObservability`, `EnvFeatureFlags`, `StaticExchangeRateProvider`, `SystemClock`.
+- [x] Unit tests for the initial adapters.
 
 ### 0.4 Database schema — `phase-0-4-database-schema`
 
