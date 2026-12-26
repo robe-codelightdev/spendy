@@ -8,15 +8,15 @@ Progress convention: mark a checkbox only when its scope is implemented, verifie
 
 Split into small, independently reviewable changes:
 
-### 0.1 Tooling baseline — `phase-0-1-tooling-baseline`
+### 0.1 Tooling baseline — `phase-0-1-tooling-baseline` (done)
 
-- [ ] TypeScript strict config, ESLint, Vitest config, Drizzle config, `.env` handling, scripts.
-- [ ] Folder skeleton: `src/features`, `src/shared`, `tests/unit`, `tests/e2e`.
+- [x] TypeScript strict config, ESLint, Vitest config, Drizzle config, `.env` handling, scripts.
+- [x] Folder skeleton: `src/features`, `src/shared`, `tests/unit`, `tests/e2e`.
 
-### 0.2 Shared kernel — `phase-0-2-shared-kernel`
+### 0.2 Shared kernel — `phase-0-2-shared-kernel` (done)
 
-- [ ] `Result<T, E>`, `DomainError`, `Money`, `YearMonth`.
-- [ ] Unit tests for the shared kernel.
+- [x] `Result<T, E>`, `DomainError`, `Money`, `YearMonth`.
+- [x] Unit tests for the shared kernel.
 
 ### 0.3 Shared ports — `phase-0-3-shared-ports`
 
