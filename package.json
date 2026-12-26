@@ -1,0 +1,61 @@
+{
+  "name": "spendy",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Mobile-first PWA for monthly envelope budgeting and expense tracking built with Next.js, TypeScript, Tailwind CSS, Drizzle ORM, and Supabase.",
+  "keywords": [
+    "nextjs",
+    "typescript",
+    "tailwindcss",
+    "pwa",
+    "personal-finance",
+    "budgeting",
+    "drizzle-orm",
+    "supabase",
+    "clean-architecture"
+  ],
+  "author": "robe-codelightdev",
+  "license": "MIT",
+  "repository": "github:robe-codelightdev/spendy",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test:unit": "vitest run",
+    "test:watch": "vitest",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:studio": "drizzle-kit studio"
+  },
+  "dependencies": {
+    "@serwist/next": "9.6.0",
+    "@supabase/ssr": "0.12.7",
+    "@supabase/supabase-js": "2.121.0",
+    "drizzle-orm": "0.45.4",
+    "lucide-react": "1.96.0",
+    "next": "16.5.3",
+    "next-intl": "4.17.5",
+    "next-themes": "0.4.6",
+    "postgres": "4.3.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "22.20.8",
+    "@types/react": "19",
+    "@types/react-dom": "19",
+    "@vitejs/plugin-react": "6.4.0",
+    "drizzle-kit": "0.31.11",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.5.3",
+    "serwist": "9.6.0",
+    "tailwindcss": "4.3.3",
+    "typescript": "5",
+    "vitest": "5.1.2"
+  },
+  "packageManager": "pnpm@12.30.1"
+}
