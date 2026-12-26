@@ -6,6 +6,8 @@ import {
   integer,
   numeric,
   pgEnum,
+  pgPolicy,
+  pgRole,
   pgSchema,
   pgTable,
   text,
@@ -17,6 +19,7 @@ import {
 import { auditColumns } from "./audit-columns";
 
 const authSchema = pgSchema("auth");
+const authenticatedRole = pgRole("authenticated").existing();
 
 // Kept module-private so drizzle-kit treats auth.users as an external FK target only.
 const authUsers = authSchema.table("users", {
@@ -41,24 +44,50 @@ export const currencies = pgTable(
       "currencies_decimal_digits_check",
       sql`${table.decimalDigits} between 0 and 6`,
     ),
+    pgPolicy("currencies_select_authenticated", {
+      for: "select",
+      to: authenticatedRole,
+      using: sql`true`,
+    }),
   ],
-);
+).enableRLS();
 
-export const profiles = pgTable("profiles", {
-  id: uuid("id")
-    .primaryKey()
-    .references(() => authUsers.id),
-  email: text("email").notNull(),
-  fullName: text("full_name"),
-  avatarUrl: text("avatar_url"),
-  theme: profileThemeEnum("theme").notNull().default("light"),
-  locale: profileLocaleEnum("locale").notNull().default("es"),
-  timezone: text("timezone").notNull().default("America/Montevideo"),
-  baseCurrencyId: uuid("base_currency_id")
-    .notNull()
-    .references(() => currencies.id),
-  ...auditColumns(() => authUsers.id),
-});
+export const profiles = pgTable(
+  "profiles",
+  {
+    id: uuid("id")
+      .primaryKey()
+      .references(() => authUsers.id),
+    email: text("email").notNull(),
+    fullName: text("full_name"),
+    avatarUrl: text("avatar_url"),
+    theme: profileThemeEnum("theme").notNull().default("light"),
+    locale: profileLocaleEnum("locale").notNull().default("es"),
+    timezone: text("timezone").notNull().default("America/Montevideo"),
+    baseCurrencyId: uuid("base_currency_id")
+      .notNull()
+      .references(() => currencies.id),
+    ...auditColumns(() => authUsers.id),
+  },
+  (table) => [
+    pgPolicy("profiles_select_own", {
+      for: "select",
+      to: authenticatedRole,
+      using: sql`${table.id} = (select auth.uid())`,
+    }),
+    pgPolicy("profiles_insert_own", {
+      for: "insert",
+      to: authenticatedRole,
+      withCheck: sql`${table.id} = (select auth.uid())`,
+    }),
+    pgPolicy("profiles_update_own", {
+      for: "update",
+      to: authenticatedRole,
+      using: sql`${table.id} = (select auth.uid())`,
+      withCheck: sql`${table.id} = (select auth.uid())`,
+    }),
+  ],
+).enableRLS();
 
 export const categories = pgTable(
   "categories",
@@ -82,8 +111,24 @@ export const categories = pgTable(
       "categories_default_budget_cents_check",
       sql`${table.defaultBudgetCents} >= 0`,
     ),
+    pgPolicy("categories_select_own", {
+      for: "select",
+      to: authenticatedRole,
+      using: sql`${table.userId} = (select auth.uid())`,
+    }),
+    pgPolicy("categories_insert_own", {
+      for: "insert",
+      to: authenticatedRole,
+      withCheck: sql`${table.userId} = (select auth.uid())`,
+    }),
+    pgPolicy("categories_update_own", {
+      for: "update",
+      to: authenticatedRole,
+      using: sql`${table.userId} = (select auth.uid())`,
+      withCheck: sql`${table.userId} = (select auth.uid())`,
+    }),
   ],
-);
+).enableRLS();
 
 export const paymentMethods = pgTable(
   "payment_methods",
@@ -96,8 +141,26 @@ export const paymentMethods = pgTable(
     iconKey: text("icon_key").notNull(),
     ...auditColumns(() => authUsers.id),
   },
-  (table) => [index("payment_methods_user_id_idx").on(table.userId)],
-);
+  (table) => [
+    index("payment_methods_user_id_idx").on(table.userId),
+    pgPolicy("payment_methods_select_own", {
+      for: "select",
+      to: authenticatedRole,
+      using: sql`${table.userId} = (select auth.uid())`,
+    }),
+    pgPolicy("payment_methods_insert_own", {
+      for: "insert",
+      to: authenticatedRole,
+      withCheck: sql`${table.userId} = (select auth.uid())`,
+    }),
+    pgPolicy("payment_methods_update_own", {
+      for: "update",
+      to: authenticatedRole,
+      using: sql`${table.userId} = (select auth.uid())`,
+      withCheck: sql`${table.userId} = (select auth.uid())`,
+    }),
+  ],
+).enableRLS();
 
 export const monthlyBudgets = pgTable(
   "monthly_budgets",
@@ -143,8 +206,24 @@ export const monthlyBudgets = pgTable(
       "monthly_budgets_allocated_amount_cents_check",
       sql`${table.allocatedAmountCents} >= 0`,
     ),
+    pgPolicy("monthly_budgets_select_own", {
+      for: "select",
+      to: authenticatedRole,
+      using: sql`${table.userId} = (select auth.uid())`,
+    }),
+    pgPolicy("monthly_budgets_insert_own", {
+      for: "insert",
+      to: authenticatedRole,
+      withCheck: sql`${table.userId} = (select auth.uid())`,
+    }),
+    pgPolicy("monthly_budgets_update_own", {
+      for: "update",
+      to: authenticatedRole,
+      using: sql`${table.userId} = (select auth.uid())`,
+      withCheck: sql`${table.userId} = (select auth.uid())`,
+    }),
   ],
-);
+).enableRLS();
 
 export const expenses = pgTable(
   "expenses",
@@ -206,5 +285,21 @@ export const expenses = pgTable(
       "expenses_budget_year_check",
       sql`${table.budgetYear} between 1 and 9999`,
     ),
+    pgPolicy("expenses_select_own", {
+      for: "select",
+      to: authenticatedRole,
+      using: sql`${table.userId} = (select auth.uid())`,
+    }),
+    pgPolicy("expenses_insert_own", {
+      for: "insert",
+      to: authenticatedRole,
+      withCheck: sql`${table.userId} = (select auth.uid())`,
+    }),
+    pgPolicy("expenses_update_own", {
+      for: "update",
+      to: authenticatedRole,
+      using: sql`${table.userId} = (select auth.uid())`,
+      withCheck: sql`${table.userId} = (select auth.uid())`,
+    }),
   ],
-);
+).enableRLS();
