@@ -30,11 +30,11 @@ Split into small, independently reviewable changes:
 - [x] Drizzle client (postgres driver, `prepare: false`).
 - [x] Initial SQL migration generated and applied.
 
-### 0.5 Database RLS and seed — `phase-0-5-database-rls-seed`
+### 0.5 Database RLS and seed — `phase-0-5-database-rls-seed` (done)
 
-- [ ] RLS policies (`auth.uid() = user_id`) for business tables.
-- [ ] `currencies` seed migration.
-- [ ] Verification of policies and seed data.
+- [x] RLS policies (`auth.uid() = user_id`) for business tables.
+- [x] `currencies` seed migration.
+- [x] Verification of policies and seed data.
 
 ### 0.6 Supabase SSR clients — `phase-0-6-supabase-ssr`
 
