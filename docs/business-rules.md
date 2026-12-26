@@ -14,15 +14,17 @@
    - Saving or editing an expense is **always allowed**, even if total spending exceeds `allocated_amount_cents` (resulting in a negative remaining balance). Never add `CHECK (remaining >= 0)` constraints.
 5. **Multi-Currency with Immutable Base Snapshot:**
    - All monetary amounts are stored as integer/bigint **cents** (`_cents`) to eliminate floating-point errors.
-   - Global `currencies` catalog is system-managed (`UYU`, `USD`, `EUR`, `ARS`, `BRL`, etc.). Users have an immutable `base_currency_id` (default `UYU`) set on profile creation.
+   - Global `currencies` catalog is system-managed (`UYU`, `USD`, `EUR`, `ARS`, `BRL`, etc.). A currency is active while `deleted_at IS NULL`; disabling a currency is a soft delete. Users have an immutable `base_currency_id` (default `UYU`) set on profile creation.
    - Every expense stores:
      - `amount_cents` + `currency_id` (original receipt amount/currency).
      - `exchange_rate` (`numeric(12, 6)`, defaults to `'1.000000'` when `currency_id === base_currency_id`, or fetched via `ExchangeRateProvider` with manual user override).
      - `base_amount_cents` + `base_currency_id` (pre-calculated snapshot in user's base currency at write time: `Math.round(amountCents * exchangeRate)`).
    - Monthly budget totals and remaining balances are always aggregated using `SUM(base_amount_cents)`.
 6. **Soft-Delete & Full Auditability:**
-   - Catalogs (`categories`, `payment_methods`) and `expenses` never execute hard `DELETE` statements; they use soft-delete (`deleted_at`, `deleted_by`).
-   - All business tables enforce Row Level Security (RLS) in Supabase (`auth.uid() = user_id`) and store full audit metadata (`created_at`, `created_by`, `updated_at`, `updated_by`, `deleted_at`, `deleted_by`).
+   - All six tables (`currencies`, `profiles`, `categories`, `payment_methods`, `monthly_budgets`, `expenses`) store full audit metadata (`created_at`, `created_by`, `updated_at`, `updated_by`, `deleted_at`, `deleted_by`).
+   - User-owned tables require `created_by` and `updated_by` references to `auth.users.id`; system-seeded `currencies` may have null actors. `deleted_at` and `deleted_by` are nullable.
+   - Business records (`categories`, `payment_methods`, `monthly_budgets`, `expenses`) never execute hard `DELETE` statements; they use soft-delete (`deleted_at`, `deleted_by`) and referenced rows are never hard-deleted or cascaded.
+   - All user-scoped tables enforce Row Level Security (RLS) in Supabase (`auth.uid() = user_id`, and `auth.uid() = id` for `profiles`).
 
 ## Related Documentation
 
