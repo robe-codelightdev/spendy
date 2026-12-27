@@ -40,10 +40,10 @@ Split into small, independently reviewable changes:
 
 - [x] Supabase public config (`config.ts`), browser client (`browser-client.ts`), request-scoped server client (`server-client.ts`) with read-only Server Component cookie tolerance, and proxy session refresh (`update-session.ts` + `src/proxy.ts`) calling `getClaims()` with no auth redirects; with `cacheComponents`, session reads stay dynamic.
 
-### 0.7 i18n setup — `phase-0-7-i18n`
+### 0.7 i18n setup — `phase-0-7-i18n` (done)
 
-- [ ] `next-intl` setup without URL prefixes.
-- [ ] `messages/es.json` and `messages/en.json` with base structure.
+- [x] `next-intl` setup without URL prefixes.
+- [x] `messages/{locale}/{namespace}.json` catalogs with base structure.
 
 ### 0.8 CI workflow — `phase-0-8-ci`
 
