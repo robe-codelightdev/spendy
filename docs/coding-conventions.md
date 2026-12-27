@@ -1,6 +1,6 @@
 # Coding Conventions & Style Guide (Strict)
 
-1. **Language:** All code (identifiers, types, functions, file names, SQL columns, git commits) and comments MUST be written strictly in **English**. User-facing UI strings live exclusively in `src/shared/infrastructure/i18n/messages/{es,en}.json`.
+1. **Language:** All code (identifiers, types, functions, file names, SQL columns, git commits) and comments MUST be written strictly in **English**. User-facing UI strings live exclusively in `src/shared/infrastructure/i18n/messages/{locale}/{namespace}.json`. Each message file exports namespace content only (no root namespace key); namespaces are mounted in `src/shared/infrastructure/i18n/request.ts`. Translation keys use semantic camelCase names; nested groups are allowed when a namespace grows.
 2. **No `I` Prefix on Interfaces:**
    - Correct: `Observability`, `ExpenseRepository`, `FeatureFlags`.
    - Forbidden: `IObservability`, `IExpenseRepository`.
