@@ -1,0 +1,43 @@
+schema: spec-driven
+
+context: |
+  Language: en
+  All artifacts must be written in en.
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+
+  Project: Spendy — personal, mobile-first PWA for monthly envelope budgeting and expense tracking.
+  Stack: Next.js App Router, TypeScript (strict), Tailwind CSS, Drizzle ORM, Supabase (Postgres, Auth SSR, Storage), next-intl (default es, supports en), @serwist/next, Vitest + Playwright.
+  Architecture: Clean Architecture + vertical feature slices (src/features/{auth,budgets,expenses,catalogs,profile}) with manual DI containers. Dependency rules, invariants, schema, conventions, and security guardrails are documented in docs/.
+
+  Read these documents before proposing or implementing changes:
+  - docs/overview.md
+  - docs/architecture.md
+  - docs/business-rules.md
+  - docs/database-schema.md
+  - docs/coding-conventions.md
+  - docs/pwa-security.md
+  - openspec/project.md
+
+  Strictly follow every naming, language (English-only code/comments), dependency, and business invariant rule defined in those documents.
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+# Example:
+#   rules:
+#     proposal:
+#       - Keep proposals under 500 words
+#       - Always state what is out of scope
+#     tasks:
+#       - Break tasks into chunks of max 2 hours
+
+# Per-operation guidance (optional)
+# Add advisory guidance for how apply and archive work should be conducted.
+# This is separate from artifact rules above.
+# Example:
+#   operations:
+#     apply:
+#       guidance:
+#         - Keep test summaries concise
+#     archive:
+#       guidance:
+#         - Summarize the archive outcome before finishing

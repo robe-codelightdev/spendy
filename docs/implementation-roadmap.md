@@ -1,0 +1,153 @@
+# Spendy — Implementation Roadmap
+
+Macro implementation plan, ordered by dependency. Each phase is delivered as one or more small OpenSpec changes (one vertical unit per change), following the cycle: **propose → apply → verify → archive**.
+
+Progress convention: mark a checkbox only when its scope is implemented, verified with `pnpm lint`, `pnpm typecheck`, and `pnpm test:unit`, and its OpenSpec change is archived.
+
+## Phase 0 — Technical Foundations
+
+Split into small, independently reviewable changes:
+
+### 0.1 Tooling baseline — `phase-0-1-tooling-baseline` (done)
+
+- [x] TypeScript strict config, ESLint, Vitest config, Drizzle config, `.env` handling, scripts.
+- [x] Folder skeleton: `src/features`, `src/shared`, `tests/unit`, `tests/e2e`.
+
+### 0.2 Shared kernel — `phase-0-2-shared-kernel` (done)
+
+- [x] `Result<T, E>`, `DomainError`, `Money`, `YearMonth`.
+- [x] Unit tests for the shared kernel.
+
+### 0.3 Shared ports — `phase-0-3-shared-ports` (done)
+
+- [x] Ports: `Observability`, `FeatureFlags` (with `FeatureFlagKey`), `Clock`, `ExchangeRateProvider`.
+- [x] Initial adapters: `ConsoleObservability`, `EnvFeatureFlags`, `StaticExchangeRateProvider`, `SystemClock`.
+- [x] Unit tests for the initial adapters.
+
+### 0.4 Database schema — `phase-0-4-database-schema` (done)
+
+- [x] Drizzle `schema.ts` with all tables and audit columns.
+- [x] Drizzle client (postgres driver, `prepare: false`).
+- [x] Initial SQL migration generated and applied.
+
+### 0.5 Database RLS and seed — `phase-0-5-database-rls-seed` (done)
+
+- [x] RLS policies (`auth.uid() = user_id`) for business tables.
+- [x] `currencies` seed migration.
+- [x] Verification of policies and seed data.
+
+### 0.6 Supabase SSR clients — `phase-0-6-supabase-ssr` (done)
+
+- [x] Supabase public config (`config.ts`), browser client (`browser-client.ts`), request-scoped server client (`server-client.ts`) with read-only Server Component cookie tolerance, and proxy session refresh (`update-session.ts` + `src/proxy.ts`) calling `getClaims()` with no auth redirects; with `cacheComponents`, session reads stay dynamic.
+
+### 0.7 i18n setup — `phase-0-7-i18n` (done)
+
+- [x] `next-intl` setup without URL prefixes.
+- [x] `messages/{locale}/{namespace}.json` catalogs with base structure.
+
+### 0.8 CI workflow — `phase-0-8-ci`
+
+- [ ] GitHub Actions workflow running lint, typecheck, and unit tests.
+
+**Deliverable:** project builds, database migrated with RLS and seed, base tests passing in CI.
+
+## Phase 1 — Auth
+
+Suggested change: `phase-1-auth`
+
+- [ ] `auth` feature slice (domain, application use cases, infrastructure, presentation).
+- [ ] `SupabaseAuthGateway` and login, recover, logout, callback use cases.
+- [ ] Routes: `(auth)/login`, `(auth)/recover`, `auth/callback/route.ts`.
+- [ ] Auth guard in `(protected)/layout.tsx` using `supabase.auth.getUser()`.
+- [ ] Initial `profile` creation on first sign-in.
+
+**Depends on:** Phase 0.
+
+## Phase 2 — Profile
+
+Suggested change: `phase-2-profile`
+
+- [ ] `profile` feature slice: read/update profile (`full_name`, `avatar_url`, `theme`, `locale`, `timezone`, `base_currency_id`).
+- [ ] Avatar upload to Supabase Storage (`avatars/{uid}/*`) with RLS.
+- [ ] Base settings screen (`settings/page.tsx`).
+- [ ] Enforce immutable `base_currency_id` after profile creation.
+
+**Depends on:** Phase 1.
+
+## Phase 3 — Catalogs
+
+Suggested change: `phase-3-catalogs`
+
+- [ ] `catalogs` feature slice: `categories` CRUD with soft-delete, `icon_key`, `color`, `sort_order`, `default_budget_cents`.
+- [ ] `payment_methods` CRUD with soft-delete.
+- [ ] Default categories and payment methods seed on profile creation/onboarding.
+- [ ] Catalogs settings screen (`settings/catalogs/page.tsx`).
+- [ ] `CategoryIconRenderer` semantic icon mapping.
+
+**Depends on:** Phase 2.
+
+## Phase 4 — Monthly Budgets
+
+Suggested change: `phase-4-budgets`
+
+- [ ] `budgets` feature slice: `MonthlyBudget` entity and repository.
+- [ ] Lazy period initialization in a DB transaction (copy previous period or use `default_budget_cents`).
+- [ ] Edit `allocated_amount_cents` only for the current month (per `profile.timezone`).
+- [ ] Reject closed-period mutations with `ClosedBudgetPeriodError`.
+- [ ] Remaining balance from `SUM(base_amount_cents)`.
+- [ ] Dashboard `(protected)/page.tsx` and period navigation (`PeriodProvider`).
+
+**Depends on:** Phase 3 (expense aggregation completes in Phase 5).
+
+## Phase 5 — Expenses
+
+Suggested change: `phase-5-expenses`
+
+- [ ] `expenses` feature slice: create, edit, list, soft-delete.
+- [ ] Timezone-aware imputation of `expense_occurred_at` into `budget_year` / `budget_month`.
+- [ ] Multi-currency snapshot: `amount_cents`, `currency_id`, `exchange_rate`, immutable `base_amount_cents`, manual rate override.
+- [ ] Allow overdrafts (no non-negative remaining validation).
+- [ ] Screens `expenses/page.tsx` and `expenses/new/page.tsx` plus mobile expense form.
+- [ ] Full integration with the budgets dashboard.
+
+**Depends on:** Phases 3 and 4.
+
+## Phase 6 — App Shell and Mobile UX
+
+Suggested change: `phase-6-app-shell`
+
+- [ ] Protected navigation shell and mobile-first layout, empty/loading/error states.
+- [ ] Light/dark theme (`next-themes`) persisted in profile.
+- [ ] Complete translations in `es.json` and `en.json`.
+
+**Depends on:** Phases 1–5.
+
+## Phase 7 — PWA and Hardening
+
+Suggested change: `phase-7-pwa-hardening`
+
+- [ ] `manifest.ts`, icons in `public/icons`, `sw.ts` with `@serwist/next`.
+- [ ] `NetworkOnly` strategy for `/api/**`, Supabase and `Next-Action` requests.
+- [ ] RLS and security guardrails review.
+- [ ] Playwright E2E tests for critical flows.
+- [ ] Observability and feature flags applied at entry boundaries.
+
+**Depends on:** Complete business flow (Phases 1–6).
+
+## Phase 8 — Post-MVP
+
+Suggested change: `phase-8-post-mvp`
+
+- [ ] `SentryAxiomObservability`.
+- [ ] Real `ExchangeRateProvider` and removal of temporary `multi_currency_snapshot` flag.
+- [ ] Vercel deployment and production verification.
+
+**Depends on:** Phase 7.
+
+## OpenSpec Workflow
+
+- Optional exploration: `openspec explore` (`/opsx-explore`) when requirements are unclear.
+- Planning: `openspec propose` (`/opsx-propose`) creates `proposal.md`, `specs/**/spec.md`, `design.md`, and `tasks.md`.
+- Implementation: `openspec apply` (`/opsx-apply`) executes and checks off `tasks.md`.
+- Archive: `openspec archive` (`/opsx-archive`) moves the completed change to `openspec/changes/archive/` and updates main specs (or run `openspec sync` first with `/opsx-sync`).
+- Updates to an existing change: `openspec update change` (`/opsx-update`).
