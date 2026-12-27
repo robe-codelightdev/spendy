@@ -45,9 +45,9 @@ Split into small, independently reviewable changes:
 - [x] `next-intl` setup without URL prefixes.
 - [x] `messages/{locale}/{namespace}.json` catalogs with base structure.
 
-### 0.8 CI workflow — `phase-0-8-ci`
+### 0.8 CI workflow — `phase-0-8-ci` (done)
 
-- [ ] GitHub Actions workflow running lint, typecheck, and unit tests.
+- [x] GitHub Actions workflow running lint, typecheck, and unit tests.
 
 **Deliverable:** project builds, database migrated with RLS and seed, base tests passing in CI.
 
