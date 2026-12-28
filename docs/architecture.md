@@ -88,6 +88,14 @@ spendy/
 - `src/proxy.ts`: Next.js proxy entry point; delegates to `updateSupabaseSession`, excludes static/internal assets, and performs no auth redirects.
 - With `cacheComponents` enabled, reading cookies makes routes dynamic; do not cache session reads.
 
+## Auth Feature Core (Phase 1.1)
+
+- `src/features/auth/domain/`: `AuthUser` and concrete auth domain errors (`InvalidAuthUserError`, `AuthenticationFailedError`, `AuthGatewayError`, `ProfileProvisioningError`).
+- `src/features/auth/application/ports/`: `AuthGateway` and `ProfileProvisioner` output ports.
+- `src/features/auth/application/dtos/`: auth use-case input/output DTOs.
+- `src/features/auth/application/use-cases/`: login, password reset request, password update, logout, auth callback completion, and authenticated-user lookup.
+- `domain/` has no external imports; `application/` depends only on auth domain and shared domain/application contracts. Supabase/Next.js adapters and route wiring land in later Phase 1 units.
+
 ## Related Documentation
 
 - [Project overview & tech stack](overview.md)
