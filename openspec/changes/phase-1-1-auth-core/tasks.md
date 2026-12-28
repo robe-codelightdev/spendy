@@ -19,7 +19,7 @@
 
 - [x] 3.1 Update `docs/architecture.md` to document the `auth` feature core (`domain` and `application/{ports,dtos,use-cases}`) and its dependency boundaries; verify the documented paths match the implemented files.
 - [x] 3.2 Inspect new files for dependency direction, explicit imports, one primary class/interface per file, no barrel files, English-only identifiers/comments, and mirrored tests; verify `pnpm lint` passes.
-- [x] 3.3 Run `pnpm typecheck` and `pnpm test:unit`; verify both pass with the new auth core suites and coverage thresholds.
+- [x] 3.3 Run `pnpm typecheck`, `pnpm test:unit`, and `pnpm test:coverage`; verify all pass with the new auth core suites and coverage thresholds.
 
 ## Workflow follow-up
 
