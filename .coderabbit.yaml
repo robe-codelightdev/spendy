@@ -1,0 +1,38 @@
+# CodeRabbit review configuration
+language: "es"
+early_access: false
+
+reviews:
+  profile: "chill"
+  request_changes_workflow: false
+  high_level_summary: true
+  poem: false
+  review_status: true
+  collapse_walkthrough: false
+  auto_review:
+    enabled: true
+    drafts: false
+    base_branches:
+      - main
+  path_filters:
+    - "!design/prototype/**"
+    - "!coverage/**"
+    - "!**/*.tsbuildinfo"
+  path_instructions:
+    - path: "src/features/**"
+      instructions: |
+        Enforce the project rules in AGENTS.md and docs/:
+        - domain/ has zero external imports and stays framework-agnostic.
+        - application/ depends only on its domain and shared domain/application contracts.
+        - infrastructure/ implements application ports; presentation/ and app/ use containers.
+        - No I prefix on interfaces, no index.ts barrels in src/features/, and English-only code/comments.
+        - User-facing UI strings belong only in src/shared/infrastructure/i18n/messages/{es,en}.
+    - path: "tests/unit/**"
+      instructions: |
+        Unit tests mirror src/ paths and use Vitest. Verify meaningful success and failure paths, including typed Result errors and call-order invariants where applicable.
+    - path: "openspec/**"
+      instructions: |
+        Keep OpenSpec artifacts in English, preserve SHALL/MUST requirements, and ensure tasks include verification steps.
+
+chat:
+  auto_reply: true
