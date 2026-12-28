@@ -55,11 +55,11 @@ Split into small, independently reviewable changes:
 
 Split into small, independently reviewable changes:
 
-### 1.1 Auth core — `phase-1-1-auth-core`
+### 1.1 Auth core — `phase-1-1-auth-core` (done)
 
-- [ ] Auth domain types/errors and `AuthGateway` and `ProfileProvisioner` ports.
-- [ ] Login, password recovery, password update, logout, auth callback, and authenticated-user use cases with DTOs.
-- [ ] Unit tests for auth use cases with in-memory fakes.
+- [x] Auth domain types/errors and `AuthGateway` and `ProfileProvisioner` ports.
+- [x] Login, password recovery, password update, logout, auth callback, and authenticated-user use cases with DTOs.
+- [x] Unit tests for auth use cases with in-memory fakes.
 
 ### 1.2 Supabase auth gateway — `phase-1-2-supabase-auth-gateway`
 
