@@ -45,21 +45,53 @@ Split into small, independently reviewable changes:
 - [x] `next-intl` setup without URL prefixes.
 - [x] `messages/{locale}/{namespace}.json` catalogs with base structure.
 
-### 0.8 CI workflow — `phase-0-8-ci`
+### 0.8 CI workflow — `phase-0-8-ci` (done)
 
-- [ ] GitHub Actions workflow running lint, typecheck, and unit tests.
+- [x] GitHub Actions workflow running lint, typecheck, and unit tests.
 
 **Deliverable:** project builds, database migrated with RLS and seed, base tests passing in CI.
 
 ## Phase 1 — Auth
 
-Suggested change: `phase-1-auth`
+Split into small, independently reviewable changes:
 
-- [ ] `auth` feature slice (domain, application use cases, infrastructure, presentation).
-- [ ] `SupabaseAuthGateway` and login, recover, logout, callback use cases.
-- [ ] Routes: `(auth)/login`, `(auth)/recover`, `auth/callback/route.ts`.
-- [ ] Auth guard in `(protected)/layout.tsx` using `supabase.auth.getUser()`.
-- [ ] Initial `profile` creation on first sign-in.
+### 1.1 Auth core — `phase-1-1-auth-core`
+
+- [ ] Auth domain types/errors and `AuthGateway` and `ProfileProvisioner` ports.
+- [ ] Login, password recovery, password update, logout, auth callback, and authenticated-user use cases with DTOs.
+- [ ] Unit tests for auth use cases with in-memory fakes.
+
+### 1.2 Supabase auth gateway — `phase-1-2-supabase-auth-gateway`
+
+- [ ] `SupabaseAuthGateway` over the request-scoped Supabase server client.
+- [ ] `auth.container.ts` wiring and unit tests for gateway behavior and error mapping.
+
+### 1.3 Initial profile provisioning — `phase-1-3-initial-profile`
+
+- [ ] `DrizzleProfileProvisioner` creating the user's initial profile idempotently on first sign-in with default locale, timezone, and `UYU` base currency.
+- [ ] Container wiring and unit tests for provisioning behavior.
+
+### 1.4 Auth callback route — `phase-1-4-auth-callback`
+
+- [ ] `src/app/auth/callback/route.ts` exchanging the auth code for a session, provisioning the initial profile, and redirecting to a safe `next` path or `/`.
+- [ ] Redirect and error handling for callback outcomes, with use-case tests.
+
+### 1.5 Login flow and protected shell — `phase-1-5-login-flow`
+
+- [ ] `auth` i18n namespace with login, temporary dashboard placeholder, and logout messages in `es` and `en`.
+- [ ] Login Zod schema, Server Action, and mobile-first login form following the prototype design, with route `(auth)/login/page.tsx`, success redirect to `/`, and error feedback.
+- [ ] `(protected)/layout.tsx` auth guard using server-verified `supabase.auth.getUser()`, redirecting unauthenticated users to `/login`.
+- [ ] Minimal protected dashboard placeholder at `(protected)/page.tsx` with a temporary logout Server Action/control.
+- [ ] Documentation updates for the protected layout and logout flow.
+
+### 1.6 Password recovery flow — `phase-1-6-password-recovery`
+
+- [ ] Recovery and reset-password messages in the `auth` i18n namespace for `es` and `en`.
+- [ ] Recovery Zod schema, Server Action, and mobile-first form following the prototype's recover card at `(auth)/recover/page.tsx`, sending the recovery link through the auth callback with `next=/reset-password`.
+- [ ] Reset-password Zod schema, Server Action using `UpdatePasswordUseCase`, and mobile-first form at `(auth)/reset-password/page.tsx`.
+- [ ] Unit tests for schemas/actions and full recovery flow verification.
+
+**Deliverable:** users can sign in, reach a protected dashboard placeholder, sign out, recover access through the callback and reset-password flow, complete auth callbacks, and access protected routes guarded server-side by verified Supabase users; profiles are created on first sign-in.
 
 **Depends on:** Phase 0.
 
