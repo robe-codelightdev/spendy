@@ -101,7 +101,14 @@ spendy/
 
 - `src/features/auth/domain/`: adds `WeakPasswordError` (`weak-password.error.ts`, code `WEAK_PASSWORD`) and `SamePasswordError` (`same-password.error.ts`, code `SAME_PASSWORD`) extending `AuthenticationFailedError`.
 - `src/features/auth/infrastructure/supabase-auth-gateway.ts`: `SupabaseAuthGateway` implements `AuthGateway` over the request-scoped Supabase server client injected through its constructor; maps provider outcomes to typed `Result` errors and maps a missing session in `getUser()` to a successful `null`.
-- `src/features/auth/infrastructure/auth.container.ts`: exports async per-request `createAuthContainer()` that creates a fresh Supabase server client, builds one `SupabaseAuthGateway`, and wires `GetAuthenticatedUserUseCase`, `LogoutUseCase`, `RequestPasswordResetUseCase`, and `UpdatePasswordUseCase`; login and callback wiring arrive with profile provisioning in Phase 1.3.
+- `src/features/auth/infrastructure/auth.container.ts`: exports async per-request `createAuthContainer()` that creates a fresh Supabase server client, builds one `SupabaseAuthGateway`, and wires the gateway-backed auth use cases; Phase 1.3 extends it with profile provisioning and login/callback wiring.
+
+## Auth Profile Provisioning (Phase 1.3)
+
+- `src/features/auth/domain/`: adds `BaseCurrencyUnavailableError` (`base-currency-unavailable.error.ts`, code `BASE_CURRENCY_UNAVAILABLE`) extending `ProfileProvisioningError`, widening `ProfileProvisioningError.code` to `string`.
+- `src/shared/infrastructure/db/client.ts`: exports the `Database` type (`typeof db`) so infrastructure adapters can receive the Drizzle client through constructor injection without runtime imports of the eager client module.
+- `src/features/auth/infrastructure/drizzle-profile-provisioner.ts`: `DrizzleProfileProvisioner` implements `ProfileProvisioner` over an injected `Database`; it short-circuits when the profile exists, resolves the active `UYU` currency, inserts the initial profile with explicit defaults and audit actors using `ON CONFLICT (id) DO NOTHING`, and maps missing `UYU` to `BaseCurrencyUnavailableError` and other database failures to `ProfileProvisioningError`.
+- `src/features/auth/infrastructure/auth.container.ts`: `createAuthContainer()` constructs `DrizzleProfileProvisioner` with the shared `db` client and wires all six auth use cases: `GetAuthenticatedUserUseCase`, `LogoutUseCase`, `RequestPasswordResetUseCase`, `UpdatePasswordUseCase`, `LoginWithPasswordUseCase`, and `CompleteAuthCallbackUseCase`.
 
 ## Related Documentation
 
