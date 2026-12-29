@@ -1,6 +1,7 @@
+import { AuthApiError } from "@supabase/supabase-js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { createServerClientMock, clients, dbMock, dbSelectMock } = vi.hoisted(
+const { createServerClientMock, clients, dbMock, dbSelectMock, observabilityMock } = vi.hoisted(
   () => {
     const clients: Array<{
       auth: {
@@ -33,7 +34,13 @@ const { createServerClientMock, clients, dbMock, dbSelectMock } = vi.hoisted(
       select: dbSelectMock,
     };
 
-    return { createServerClientMock, clients, dbMock, dbSelectMock };
+    const observabilityMock = {
+      info: vi.fn(),
+      warn: vi.fn(),
+      error: vi.fn(),
+    };
+
+    return { createServerClientMock, clients, dbMock, dbSelectMock, observabilityMock };
   },
 );
 
@@ -43,6 +50,10 @@ vi.mock("@/shared/infrastructure/supabase/server-client", () => ({
 
 vi.mock("@/shared/infrastructure/db/client", () => ({
   db: dbMock,
+}));
+
+vi.mock("@/shared/infrastructure/observability/default-observability", () => ({
+  observability: observabilityMock,
 }));
 
 import { createAuthContainer } from "@/features/auth/infrastructure/auth.container";
@@ -71,6 +82,9 @@ beforeEach(() => {
   createServerClientMock.mockClear();
   clients.length = 0;
   dbSelectMock.mockReset();
+  observabilityMock.info.mockReset();
+  observabilityMock.warn.mockReset();
+  observabilityMock.error.mockReset();
   mockExistingProfileLookup();
 });
 
@@ -204,6 +218,45 @@ describe("createAuthContainer", () => {
       password: "new-secret-password",
     });
     expect(isOk(result)).toBe(true);
+  });
+
+  it("wires shared observability into callback and login use cases", async () => {
+    const container = await createAuthContainer();
+    clients[0].auth.exchangeCodeForSession.mockResolvedValue({
+      data: { user: null, session: null },
+      error: new AuthApiError("Expired code", 400, "flow_state_expired"),
+    });
+    clients[0].auth.signInWithPassword.mockResolvedValue({
+      data: { user: null, session: null },
+      error: new AuthApiError("Invalid credentials", 400, "invalid_credentials"),
+    });
+
+    const callbackResult = await container.completeAuthCallbackUseCase.execute({
+      code: "expired-code",
+    });
+    const loginResult = await container.loginWithPasswordUseCase.execute({
+      email: USER.email,
+      password: "wrong-password",
+    });
+
+    expect(isErr(callbackResult)).toBe(true);
+    expect(isErr(loginResult)).toBe(true);
+    expect(observabilityMock.error).toHaveBeenCalledWith(
+      "Auth callback failed",
+      expect.objectContaining({
+        feature: "auth",
+        operation: "complete_auth_callback",
+        errorCode: "AUTHENTICATION_FAILED",
+      }),
+    );
+    expect(observabilityMock.error).toHaveBeenCalledWith(
+      "Password login failed",
+      expect.objectContaining({
+        feature: "auth",
+        operation: "login_with_password",
+        errorCode: "AUTHENTICATION_FAILED",
+      }),
+    );
   });
 
   it("keeps gateway failures scoped to their container", async () => {

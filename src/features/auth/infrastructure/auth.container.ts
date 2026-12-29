@@ -1,4 +1,5 @@
 import { db } from "@/shared/infrastructure/db/client";
+import { observability } from "@/shared/infrastructure/observability/default-observability";
 import { createSupabaseServerClient } from "@/shared/infrastructure/supabase/server-client";
 
 import { CompleteAuthCallbackUseCase } from "../application/use-cases/complete-auth-callback.use-case";
@@ -19,11 +20,13 @@ export async function createAuthContainer() {
     completeAuthCallbackUseCase: new CompleteAuthCallbackUseCase(
       authGateway,
       profileProvisioner,
+      observability,
     ),
     getAuthenticatedUserUseCase: new GetAuthenticatedUserUseCase(authGateway),
     loginWithPasswordUseCase: new LoginWithPasswordUseCase(
       authGateway,
       profileProvisioner,
+      observability,
     ),
     logoutUseCase: new LogoutUseCase(authGateway),
     requestPasswordResetUseCase: new RequestPasswordResetUseCase(authGateway),
