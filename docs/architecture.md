@@ -73,6 +73,7 @@ spendy/
    - `presentation/` and `src/app/` NEVER instantiate repositories or use cases directly with `new`.
 2. **Manual Dependency Injection (Composition Root):**
    - Each feature exposes a `<feature>.container.ts` in `infrastructure/` that wires concrete repositories, shared ports (`observability`, `featureFlags`), and use cases.
+   - When a container depends on request-scoped async resources such as server cookies, export an async per-request factory named `create<Feature>Container()` instead of a module-level singleton; callers await it once per request.
    - Server Actions and `page.tsx` import use cases exclusively from `<feature>.container.ts`.
 3. **Feature Flags Strategy:**
    - All feature slices are registered in `FeatureFlagKey` (`budgets`, `expenses`, `catalogs`, `profile`, `multi_currency_snapshot`).
@@ -95,6 +96,12 @@ spendy/
 - `src/features/auth/application/dtos/`: auth use-case input/output DTOs.
 - `src/features/auth/application/use-cases/`: login, password reset request, password update, logout, auth callback completion, and authenticated-user lookup.
 - `domain/` has no external imports; `application/` depends only on auth domain and shared domain/application contracts. Supabase/Next.js adapters and route wiring land in later Phase 1 units.
+
+## Auth Infrastructure (Phase 1.2)
+
+- `src/features/auth/domain/`: adds `WeakPasswordError` (`weak-password.error.ts`, code `WEAK_PASSWORD`) and `SamePasswordError` (`same-password.error.ts`, code `SAME_PASSWORD`) extending `AuthenticationFailedError`.
+- `src/features/auth/infrastructure/supabase-auth-gateway.ts`: `SupabaseAuthGateway` implements `AuthGateway` over the request-scoped Supabase server client injected through its constructor; maps provider outcomes to typed `Result` errors and maps a missing session in `getUser()` to a successful `null`.
+- `src/features/auth/infrastructure/auth.container.ts`: exports async per-request `createAuthContainer()` that creates a fresh Supabase server client, builds one `SupabaseAuthGateway`, and wires `GetAuthenticatedUserUseCase`, `LogoutUseCase`, `RequestPasswordResetUseCase`, and `UpdatePasswordUseCase`; login and callback wiring arrive with profile provisioning in Phase 1.3.
 
 ## Related Documentation
 
