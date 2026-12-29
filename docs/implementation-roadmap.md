@@ -61,10 +61,10 @@ Split into small, independently reviewable changes:
 - [x] Login, password recovery, password update, logout, auth callback, and authenticated-user use cases with DTOs.
 - [x] Unit tests for auth use cases with in-memory fakes.
 
-### 1.2 Supabase auth gateway — `phase-1-2-supabase-auth-gateway`
+### 1.2 Supabase auth gateway — `phase-1-2-supabase-auth-gateway` (done)
 
-- [ ] `SupabaseAuthGateway` over the request-scoped Supabase server client.
-- [ ] `auth.container.ts` wiring and unit tests for gateway behavior and error mapping.
+- [x] `SupabaseAuthGateway` over the request-scoped Supabase server client.
+- [x] `auth.container.ts` wiring and unit tests for gateway behavior and error mapping.
 
 ### 1.3 Initial profile provisioning — `phase-1-3-initial-profile`
 
