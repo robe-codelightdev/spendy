@@ -38,7 +38,7 @@ The Supabase auth gateway SHALL execute password sign-in, password recovery emai
 
 #### Scenario: Current user lookup has no active session
 
-- **WHEN** Supabase reports that the current session is missing
+- **WHEN** Supabase reports that the current session is missing or its refresh token is rejected
 - **THEN** the gateway returns a successful result with no user
 
 #### Scenario: Provider user has no email
@@ -48,11 +48,21 @@ The Supabase auth gateway SHALL execute password sign-in, password recovery emai
 
 ### Requirement: Authentication rejections map to authentication failures
 
-The gateway SHALL map rejected credentials, invalid or expired authorization codes, and password updates attempted without an active session to an authentication failure error rather than a gateway error.
+The gateway SHALL map rejected credentials, unconfirmed email sign-in attempts, banned accounts, invalid or expired authorization codes, and password updates attempted without an active session (including rejected session refresh) to an authentication failure error rather than a gateway error.
 
 #### Scenario: Invalid credentials are rejected
 
 - **WHEN** Supabase rejects the supplied email and password
+- **THEN** the gateway returns an authentication failure error
+
+#### Scenario: Unconfirmed email sign-in is rejected
+
+- **WHEN** Supabase rejects sign-in because the account email is not confirmed
+- **THEN** the gateway returns an authentication failure error
+
+#### Scenario: Banned account sign-in is rejected
+
+- **WHEN** Supabase rejects sign-in because the account is banned
 - **THEN** the gateway returns an authentication failure error
 
 #### Scenario: Invalid or expired authorization code is rejected
@@ -62,7 +72,7 @@ The gateway SHALL map rejected credentials, invalid or expired authorization cod
 
 #### Scenario: Password update has no authenticated session
 
-- **WHEN** a password update is attempted without an active session
+- **WHEN** a password update is attempted without an active session or with a rejected session refresh token
 - **THEN** the gateway returns an authentication failure error
 
 ### Requirement: Weak and reused password failures are distinguishable

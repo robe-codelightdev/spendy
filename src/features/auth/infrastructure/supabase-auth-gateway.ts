@@ -22,7 +22,11 @@ import { AuthenticationFailedError } from "../domain/authentication-failed.error
 import { SamePasswordError } from "../domain/same-password.error";
 import { WeakPasswordError } from "../domain/weak-password.error";
 
-const INVALID_CREDENTIAL_CODES = new Set(["invalid_credentials"]);
+const SIGN_IN_AUTH_FAILURE_CODES = new Set([
+  "invalid_credentials",
+  "email_not_confirmed",
+  "user_banned",
+]);
 const CODE_EXCHANGE_REJECTION_CODES = new Set([
   "flow_state_not_found",
   "flow_state_expired",
@@ -30,6 +34,10 @@ const CODE_EXCHANGE_REJECTION_CODES = new Set([
   "pkce_code_verifier_not_found",
   "otp_expired",
   "invalid_grant",
+]);
+const SESSION_REFRESH_REJECTION_CODES = new Set([
+  "refresh_token_not_found",
+  "refresh_token_already_used",
 ]);
 const PASSWORD_UPDATE_AUTH_FAILURE_CODES = new Set([
   "session_not_found",
@@ -43,7 +51,11 @@ function hasErrorCode(error: AuthError, codes: ReadonlySet<string>): boolean {
 }
 
 function isSessionMissing(error: AuthError): boolean {
-  return isAuthSessionMissingError(error) || error.code === "session_not_found";
+  return (
+    isAuthSessionMissingError(error) ||
+    error.code === "session_not_found" ||
+    hasErrorCode(error, SESSION_REFRESH_REJECTION_CODES)
+  );
 }
 
 function toAuthenticatedUserRecord(user: User): AuthenticatedUserRecord {
@@ -57,7 +69,7 @@ function mapSignInError(
   error: AuthError,
 ): AuthenticationFailedError | AuthGatewayError {
   if (
-    hasErrorCode(error, INVALID_CREDENTIAL_CODES) ||
+    hasErrorCode(error, SIGN_IN_AUTH_FAILURE_CODES) ||
     error.name === "AuthInvalidCredentialsError"
   ) {
     return new AuthenticationFailedError();

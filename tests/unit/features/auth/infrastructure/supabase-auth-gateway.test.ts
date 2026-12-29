@@ -91,6 +91,32 @@ describe("SupabaseAuthGateway", () => {
       }
     });
 
+    it.each([
+      ["email_not_confirmed", "Email not confirmed"],
+      ["user_banned", "User is banned"],
+    ])(
+      "maps %s to an authentication failure",
+      async (code, message) => {
+        const { auth, gateway } = createGateway();
+        auth.signInWithPassword.mockResolvedValue({
+          data: { user: null, session: null },
+          error: new AuthApiError(message, 400, code),
+        });
+
+        const result = await gateway.signInWithPassword({
+          email: "person@example.com",
+          password: "secret-password",
+        });
+
+        expect(isErr(result)).toBe(true);
+        if (isErr(result)) {
+          expect(result.error).toBeInstanceOf(AuthenticationFailedError);
+          expect(result.error).not.toBeInstanceOf(AuthGatewayError);
+          expect(result.error.code).toBe("AUTHENTICATION_FAILED");
+        }
+      },
+    );
+
     it("maps provider failures to a gateway error", async () => {
       const { auth, gateway } = createGateway();
       auth.signInWithPassword.mockResolvedValue({
@@ -269,6 +295,28 @@ describe("SupabaseAuthGateway", () => {
         expect(result.error.code).toBe("AUTHENTICATION_FAILED");
       }
     });
+
+    it.each(["refresh_token_not_found", "refresh_token_already_used"])(
+      "maps a %s session refresh rejection to an authentication failure",
+      async (code) => {
+        const { auth, gateway } = createGateway();
+        auth.updateUser.mockResolvedValue({
+          data: { user: null },
+          error: new AuthApiError("Session refresh rejected", 400, code),
+        });
+
+        const result = await gateway.updatePassword({
+          password: "new-secret-password",
+        });
+
+        expect(isErr(result)).toBe(true);
+        if (isErr(result)) {
+          expect(result.error).toBeInstanceOf(AuthenticationFailedError);
+          expect(result.error).not.toBeInstanceOf(AuthGatewayError);
+          expect(result.error.code).toBe("AUTHENTICATION_FAILED");
+        }
+      },
+    );
 
     it("maps provider failures to a gateway error", async () => {
       const { auth, gateway } = createGateway();
@@ -454,6 +502,24 @@ describe("SupabaseAuthGateway", () => {
         expect(result.value).toBeNull();
       }
     });
+
+    it.each(["refresh_token_not_found", "refresh_token_already_used"])(
+      "returns a successful null when session refresh fails with %s",
+      async (code) => {
+        const { auth, gateway } = createGateway();
+        auth.getUser.mockResolvedValue({
+          data: { user: null },
+          error: new AuthApiError("Session refresh rejected", 400, code),
+        });
+
+        const result = await gateway.getUser();
+
+        expect(isOk(result)).toBe(true);
+        if (isOk(result)) {
+          expect(result.value).toBeNull();
+        }
+      },
+    );
 
     it("returns a successful null when no user is present", async () => {
       const { auth, gateway } = createGateway();

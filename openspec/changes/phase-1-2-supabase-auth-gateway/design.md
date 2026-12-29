@@ -43,12 +43,12 @@ Existing constraints that shape the approach:
 
 | Operation | Success | Expected authentication failure | Gateway error |
 | --- | --- | --- | --- |
-| `signInWithPassword` | user record | invalid credentials | other provider/transport failures |
+| `signInWithPassword` | user record | invalid credentials, unconfirmed email, banned account | other provider/transport failures |
 | `exchangeCodeForSession` | user record | invalid/expired code or missing PKCE verifier | other provider/transport failures |
-| `updatePassword` | `void` | missing session, weak password, same password, reauthentication rejection | other provider/transport failures |
+| `updatePassword` | `void` | missing/rejected session refresh, weak password, same password, reauthentication rejection | other provider/transport failures |
 | `sendPasswordResetEmail` | `void` | none | any error |
 | `signOut` | `void` | none | any error |
-| `getUser` | user record or `null` | none (`AuthSessionMissingError` maps to successful `null`) | other provider/transport failures |
+| `getUser` | user record or `null` | none (`AuthSessionMissingError` and rejected session refresh map to successful `null`) | other provider/transport failures |
 
 - **Alternatives considered:**
   - Mapping every provider error to `AuthGatewayError`: loses expected rejection semantics and forces use cases/UI to inspect provider messages.
@@ -89,7 +89,7 @@ Existing constraints that shape the approach:
 ## Risks / Trade-offs
 
 - [Supabase may return provider error codes not listed in the installed SDK types] -> Classify an explicit set of known authentication rejection codes and default unknown provider errors to `AuthGatewayError`; add codes additively when observed.
-- [Mapping all rejected login cases to generic `AuthenticationFailedError` loses distinctions such as unconfirmed email] -> Acceptable for MVP; the concrete-subclass pattern makes specific errors easy to add later without changing contracts.
+- [Mapping rejected login cases such as unconfirmed email and banned accounts to generic `AuthenticationFailedError` loses those distinctions] -> Acceptable for MVP; they remain authentication failures rather than provider errors, and the concrete-subclass pattern makes specific errors easy to add later without changing contracts.
 - [A thrown non-provider error in a Supabase client could hide useful diagnostics if swallowed] -> Preserve a clear gateway error message and map without throwing; future observability wiring can log cause details at boundaries.
 - [Developers may treat the container as a module singleton] -> Document the async request-scoped factory convention in `docs/architecture.md` and cover fresh-client behavior in tests.
 - [Base `AuthenticationFailedError.code` widening from literal to `string` slightly weakens literal typing on the base class] -> Concrete subclasses carry exact codes; tests assert stable code values for each error class.
