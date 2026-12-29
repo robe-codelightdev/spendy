@@ -71,10 +71,10 @@ Split into small, independently reviewable changes:
 - [x] `DrizzleProfileProvisioner` creating the user's initial profile idempotently on first sign-in with default locale, timezone, and `UYU` base currency.
 - [x] Container wiring and unit tests for provisioning behavior.
 
-### 1.4 Auth callback route — `phase-1-4-auth-callback`
+### 1.4 Auth callback route — `phase-1-4-auth-callback` (done)
 
-- [ ] `src/app/auth/callback/route.ts` exchanging the auth code for a session, provisioning the initial profile, and redirecting to a safe `next` path or `/`.
-- [ ] Redirect and error handling for callback outcomes, with use-case tests.
+- [x] `src/app/auth/callback/route.ts` exchanging the auth code for a session, provisioning the initial profile, and redirecting to a safe `next` path or `/`.
+- [x] Redirect and error handling for callback outcomes, with use-case tests.
 
 ### 1.5 Login flow and protected shell — `phase-1-5-login-flow`
 
