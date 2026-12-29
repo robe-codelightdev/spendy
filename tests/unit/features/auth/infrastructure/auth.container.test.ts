@@ -1,37 +1,48 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { createServerClientMock, clients } = vi.hoisted(() => {
-  const clients: Array<{
-    auth: {
-      signInWithPassword: ReturnType<typeof vi.fn>;
-      resetPasswordForEmail: ReturnType<typeof vi.fn>;
-      updateUser: ReturnType<typeof vi.fn>;
-      signOut: ReturnType<typeof vi.fn>;
-      exchangeCodeForSession: ReturnType<typeof vi.fn>;
-      getUser: ReturnType<typeof vi.fn>;
-    };
-  }> = [];
-
-  const createServerClientMock = vi.fn(async () => {
-    const client = {
+const { createServerClientMock, clients, dbMock, dbSelectMock } = vi.hoisted(
+  () => {
+    const clients: Array<{
       auth: {
-        signInWithPassword: vi.fn(),
-        resetPasswordForEmail: vi.fn(),
-        updateUser: vi.fn(),
-        signOut: vi.fn(),
-        exchangeCodeForSession: vi.fn(),
-        getUser: vi.fn(),
-      },
-    };
-    clients.push(client);
-    return client;
-  });
+        signInWithPassword: ReturnType<typeof vi.fn>;
+        resetPasswordForEmail: ReturnType<typeof vi.fn>;
+        updateUser: ReturnType<typeof vi.fn>;
+        signOut: ReturnType<typeof vi.fn>;
+        exchangeCodeForSession: ReturnType<typeof vi.fn>;
+        getUser: ReturnType<typeof vi.fn>;
+      };
+    }> = [];
 
-  return { createServerClientMock, clients };
-});
+    const createServerClientMock = vi.fn(async () => {
+      const client = {
+        auth: {
+          signInWithPassword: vi.fn(),
+          resetPasswordForEmail: vi.fn(),
+          updateUser: vi.fn(),
+          signOut: vi.fn(),
+          exchangeCodeForSession: vi.fn(),
+          getUser: vi.fn(),
+        },
+      };
+      clients.push(client);
+      return client;
+    });
+
+    const dbSelectMock = vi.fn();
+    const dbMock = {
+      select: dbSelectMock,
+    };
+
+    return { createServerClientMock, clients, dbMock, dbSelectMock };
+  },
+);
 
 vi.mock("@/shared/infrastructure/supabase/server-client", () => ({
   createSupabaseServerClient: createServerClientMock,
+}));
+
+vi.mock("@/shared/infrastructure/db/client", () => ({
+  db: dbMock,
 }));
 
 import { createAuthContainer } from "@/features/auth/infrastructure/auth.container";
@@ -46,9 +57,21 @@ const USER = {
   created_at: "2026-01-01T00:00:00.000Z",
 };
 
+function mockExistingProfileLookup() {
+  const limit = vi.fn().mockResolvedValue([{ id: USER.id }]);
+  const where = vi.fn(() => ({ limit }));
+  const from = vi.fn(() => ({ where }));
+
+  dbSelectMock.mockReturnValue({ from });
+
+  return { from, limit, where };
+}
+
 beforeEach(() => {
   createServerClientMock.mockClear();
   clients.length = 0;
+  dbSelectMock.mockReset();
+  mockExistingProfileLookup();
 });
 
 describe("createAuthContainer", () => {
@@ -61,11 +84,13 @@ describe("createAuthContainer", () => {
     expect(clients[0]).not.toBe(clients[1]);
   });
 
-  it("returns the four gateway-only auth use cases", async () => {
+  it("returns all six auth use cases", async () => {
     const container = await createAuthContainer();
 
     expect(Object.keys(container).sort()).toEqual([
+      "completeAuthCallbackUseCase",
       "getAuthenticatedUserUseCase",
+      "loginWithPasswordUseCase",
       "logoutUseCase",
       "requestPasswordResetUseCase",
       "updatePasswordUseCase",
@@ -86,6 +111,52 @@ describe("createAuthContainer", () => {
     if (isOk(result)) {
       expect(result.value?.id).toBe(USER.id);
       expect(result.value?.email).toBe(USER.email);
+    }
+  });
+
+  it("wires password sign-in through the container gateway and profile provisioner", async () => {
+    const container = await createAuthContainer();
+    clients[0].auth.signInWithPassword.mockResolvedValue({
+      data: { user: USER, session: {} },
+      error: null,
+    });
+
+    const result = await container.loginWithPasswordUseCase.execute({
+      email: USER.email,
+      password: "secret-password",
+    });
+
+    expect(clients[0].auth.signInWithPassword).toHaveBeenCalledWith({
+      email: USER.email,
+      password: "secret-password",
+    });
+    expect(dbSelectMock).toHaveBeenCalledTimes(1);
+    expect(isOk(result)).toBe(true);
+    if (isOk(result)) {
+      expect(result.value.id).toBe(USER.id);
+      expect(result.value.email).toBe(USER.email);
+    }
+  });
+
+  it("wires auth callback completion through the container gateway and profile provisioner", async () => {
+    const container = await createAuthContainer();
+    clients[0].auth.exchangeCodeForSession.mockResolvedValue({
+      data: { user: USER, session: {} },
+      error: null,
+    });
+
+    const result = await container.completeAuthCallbackUseCase.execute({
+      code: "auth-code",
+    });
+
+    expect(clients[0].auth.exchangeCodeForSession).toHaveBeenCalledWith(
+      "auth-code",
+    );
+    expect(dbSelectMock).toHaveBeenCalledTimes(1);
+    expect(isOk(result)).toBe(true);
+    if (isOk(result)) {
+      expect(result.value.id).toBe(USER.id);
+      expect(result.value.email).toBe(USER.email);
     }
   });
 
