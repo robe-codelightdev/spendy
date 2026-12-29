@@ -66,10 +66,10 @@ Split into small, independently reviewable changes:
 - [x] `SupabaseAuthGateway` over the request-scoped Supabase server client.
 - [x] `auth.container.ts` wiring and unit tests for gateway behavior and error mapping.
 
-### 1.3 Initial profile provisioning — `phase-1-3-initial-profile`
+### 1.3 Initial profile provisioning — `phase-1-3-initial-profile` (done)
 
-- [ ] `DrizzleProfileProvisioner` creating the user's initial profile idempotently on first sign-in with default locale, timezone, and `UYU` base currency.
-- [ ] Container wiring and unit tests for provisioning behavior.
+- [x] `DrizzleProfileProvisioner` creating the user's initial profile idempotently on first sign-in with default locale, timezone, and `UYU` base currency.
+- [x] Container wiring and unit tests for provisioning behavior.
 
 ### 1.4 Auth callback route — `phase-1-4-auth-callback`
 
