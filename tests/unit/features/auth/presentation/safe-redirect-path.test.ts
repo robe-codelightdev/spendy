@@ -8,6 +8,7 @@ describe("resolveSafeRedirectPath", () => {
     ["/reset-password?source=email#section", "/reset-password?source=email#section"],
     ["/", "/"],
     ["/settings/catalogs", "/settings/catalogs"],
+    ["/settings//catalogs", "/settings//catalogs"],
   ])("keeps safe internal path %s", (value, expected) => {
     expect(resolveSafeRedirectPath(value)).toBe(expected);
   });
@@ -30,6 +31,9 @@ describe("resolveSafeRedirectPath", () => {
     "/reset\u007fpassword",
     "/auth/callback",
     "/auth/callback/",
+    "/auth//callback",
+    "/auth//callback/",
+    "/%61uth//callback",
     "/auth/callback?code=abc",
     "/AUTH/callback",
     "/foo/../auth/callback",

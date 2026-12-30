@@ -4,13 +4,21 @@ const AUTH_CALLBACK_PATH = "/auth/callback";
 const CONTROL_CHARACTER_PATTERN = /[\u0000-\u001f\u007f]/;
 const ENCODED_BACKSLASH_PATTERN = /%5c/i;
 
-function isAuthCallbackPath(pathname: string): boolean {
-  const normalizedPath = pathname.toLowerCase();
+function collapseRepeatedSlashes(path: string): string {
+  return path.replace(/\/{2,}/g, "/");
+}
 
-  if (
+function matchesAuthCallbackPath(pathname: string): boolean {
+  const normalizedPath = collapseRepeatedSlashes(pathname.toLowerCase());
+
+  return (
     normalizedPath === AUTH_CALLBACK_PATH ||
     normalizedPath.startsWith(`${AUTH_CALLBACK_PATH}/`)
-  ) {
+  );
+}
+
+function isAuthCallbackPath(pathname: string): boolean {
+  if (matchesAuthCallbackPath(pathname)) {
     return true;
   }
 
@@ -21,11 +29,7 @@ function isAuthCallbackPath(pathname: string): boolean {
     return true;
   }
 
-  const normalizedDecodedPath = decodedPath.toLowerCase();
-  return (
-    normalizedDecodedPath === AUTH_CALLBACK_PATH ||
-    normalizedDecodedPath.startsWith(`${AUTH_CALLBACK_PATH}/`)
-  );
+  return matchesAuthCallbackPath(decodedPath);
 }
 
 export function resolveSafeRedirectPath(value: string | null): string {
