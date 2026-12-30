@@ -32,7 +32,7 @@ describe("CompleteAuthCallbackUseCase", () => {
     expect(profileProvisioner.calls).toEqual([
       { userId: "550e8400-e29b-41d4-a716-446655440000", email: "person@example.com" },
     ]);
-    expect(authGateway.signOutCalls).toBe(0);
+    expect(authGateway.signOutCurrentSessionCalls).toBe(0);
     expect(observability.errorCalls).toEqual([]);
   });
 
@@ -54,7 +54,7 @@ describe("CompleteAuthCallbackUseCase", () => {
       expect(result.error).toBeInstanceOf(AuthenticationFailedError);
     }
     expect(profileProvisioner.calls).toEqual([]);
-    expect(authGateway.signOutCalls).toBe(0);
+    expect(authGateway.signOutCurrentSessionCalls).toBe(0);
     expect(observability.errorCalls).toEqual([
       {
         message: "Auth callback failed",
@@ -89,7 +89,8 @@ describe("CompleteAuthCallbackUseCase", () => {
     }
     expect(authGateway.exchangeCodeForSessionCalls).toHaveLength(1);
     expect(profileProvisioner.calls).toHaveLength(1);
-    expect(authGateway.signOutCalls).toBe(1);
+    expect(authGateway.signOutCurrentSessionCalls).toBe(1);
+    expect(authGateway.signOutCalls).toBe(0);
     expect(observability.errorCalls).toHaveLength(1);
     expect(observability.errorCalls[0]?.context).toMatchObject({
       operation: "complete_auth_callback",
@@ -120,7 +121,8 @@ describe("CompleteAuthCallbackUseCase", () => {
       expect(result.error).toBeInstanceOf(InvalidAuthUserError);
     }
     expect(profileProvisioner.calls).toEqual([]);
-    expect(authGateway.signOutCalls).toBe(1);
+    expect(authGateway.signOutCurrentSessionCalls).toBe(1);
+    expect(authGateway.signOutCalls).toBe(0);
     expect(observability.errorCalls[0]?.context).toMatchObject({
       errorCode: "INVALID_AUTH_USER",
       errorName: "InvalidAuthUserError",
@@ -129,7 +131,7 @@ describe("CompleteAuthCallbackUseCase", () => {
 
   it("preserves the original error and logs when cleanup sign-out fails", async () => {
     const authGateway = new FakeAuthGateway();
-    authGateway.signOutResult = err(new AuthGatewayError("Sign-out failed"));
+    authGateway.signOutCurrentSessionResult = err(new AuthGatewayError("Sign-out failed"));
     const profileProvisioner = new FakeProfileProvisioner();
     const originalError = new ProfileProvisioningError("Could not create profile");
     profileProvisioner.result = err(originalError);
@@ -146,7 +148,8 @@ describe("CompleteAuthCallbackUseCase", () => {
     if (isErr(result)) {
       expect(result.error).toBe(originalError);
     }
-    expect(authGateway.signOutCalls).toBe(1);
+    expect(authGateway.signOutCurrentSessionCalls).toBe(1);
+    expect(authGateway.signOutCalls).toBe(0);
     expect(observability.errorCalls).toHaveLength(2);
     expect(observability.errorCalls[1]).toEqual({
       message: "Auth callback session cleanup failed",
@@ -163,7 +166,9 @@ describe("CompleteAuthCallbackUseCase", () => {
 
   it("preserves the original error and logs when cleanup sign-out throws", async () => {
     const authGateway = new FakeAuthGateway();
-    vi.spyOn(authGateway, "signOut").mockRejectedValue(new Error("Gateway crashed"));
+    vi.spyOn(authGateway, "signOutCurrentSession").mockRejectedValue(
+      new Error("Gateway crashed"),
+    );
     const profileProvisioner = new FakeProfileProvisioner();
     const originalError = new ProfileProvisioningError("Could not create profile");
     profileProvisioner.result = err(originalError);

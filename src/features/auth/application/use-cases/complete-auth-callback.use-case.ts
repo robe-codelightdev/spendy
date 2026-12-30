@@ -56,7 +56,7 @@ export class CompleteAuthCallbackUseCase {
 
   private async cleanupSession(originalError: DomainError): Promise<void> {
     try {
-      const signOutResult = await this.authGateway.signOut();
+      const signOutResult = await this.authGateway.signOutCurrentSession();
       if (isErr(signOutResult)) {
         this.observability.error("Auth callback session cleanup failed", {
           feature: "auth",

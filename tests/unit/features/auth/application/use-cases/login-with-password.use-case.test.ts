@@ -38,7 +38,7 @@ describe("LoginWithPasswordUseCase", () => {
     expect(profileProvisioner.calls).toEqual([
       { userId: "550e8400-e29b-41d4-a716-446655440000", email: "person@example.com" },
     ]);
-    expect(authGateway.signOutCalls).toBe(0);
+    expect(authGateway.signOutCurrentSessionCalls).toBe(0);
     expect(observability.errorCalls).toEqual([]);
   });
 
@@ -64,7 +64,7 @@ describe("LoginWithPasswordUseCase", () => {
       expect(result.error.message).toBe("Invalid credentials");
     }
     expect(profileProvisioner.calls).toEqual([]);
-    expect(authGateway.signOutCalls).toBe(0);
+    expect(authGateway.signOutCurrentSessionCalls).toBe(0);
     expect(observability.errorCalls).toEqual([
       {
         message: "Password login failed",
@@ -102,7 +102,8 @@ describe("LoginWithPasswordUseCase", () => {
     }
     expect(authGateway.signInWithPasswordCalls).toHaveLength(1);
     expect(profileProvisioner.calls).toHaveLength(1);
-    expect(authGateway.signOutCalls).toBe(1);
+    expect(authGateway.signOutCurrentSessionCalls).toBe(1);
+    expect(authGateway.signOutCalls).toBe(0);
     expect(observability.errorCalls).toHaveLength(1);
     expect(observability.errorCalls[0]?.context).toMatchObject({
       operation: "login_with_password",
@@ -135,7 +136,8 @@ describe("LoginWithPasswordUseCase", () => {
       expect(result.error).toBeInstanceOf(InvalidAuthUserError);
     }
     expect(profileProvisioner.calls).toEqual([]);
-    expect(authGateway.signOutCalls).toBe(1);
+    expect(authGateway.signOutCurrentSessionCalls).toBe(1);
+    expect(authGateway.signOutCalls).toBe(0);
     expect(observability.errorCalls[0]?.context).toMatchObject({
       errorCode: "INVALID_AUTH_USER",
       errorName: "InvalidAuthUserError",
@@ -144,7 +146,7 @@ describe("LoginWithPasswordUseCase", () => {
 
   it("preserves the original error and logs when cleanup sign-out fails", async () => {
     const authGateway = new FakeAuthGateway();
-    authGateway.signOutResult = err(new AuthGatewayError("Sign-out failed"));
+    authGateway.signOutCurrentSessionResult = err(new AuthGatewayError("Sign-out failed"));
     const profileProvisioner = new FakeProfileProvisioner();
     const originalError = new ProfileProvisioningError("Could not create profile");
     profileProvisioner.result = err(originalError);
@@ -164,7 +166,8 @@ describe("LoginWithPasswordUseCase", () => {
     if (isErr(result)) {
       expect(result.error).toBe(originalError);
     }
-    expect(authGateway.signOutCalls).toBe(1);
+    expect(authGateway.signOutCurrentSessionCalls).toBe(1);
+    expect(authGateway.signOutCalls).toBe(0);
     expect(observability.errorCalls).toHaveLength(2);
     expect(observability.errorCalls[1]).toEqual({
       message: "Password login session cleanup failed",
@@ -181,7 +184,9 @@ describe("LoginWithPasswordUseCase", () => {
 
   it("preserves the original error and logs when cleanup sign-out throws", async () => {
     const authGateway = new FakeAuthGateway();
-    vi.spyOn(authGateway, "signOut").mockRejectedValue(new Error("Gateway crashed"));
+    vi.spyOn(authGateway, "signOutCurrentSession").mockRejectedValue(
+      new Error("Gateway crashed"),
+    );
     const profileProvisioner = new FakeProfileProvisioner();
     const originalError = new ProfileProvisioningError("Could not create profile");
     profileProvisioner.result = err(originalError);
