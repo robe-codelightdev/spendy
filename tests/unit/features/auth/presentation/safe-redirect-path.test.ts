@@ -8,7 +8,10 @@ describe("resolveSafeRedirectPath", () => {
     ["/reset-password?source=email#section", "/reset-password?source=email#section"],
     ["/", "/"],
     ["/settings/catalogs", "/settings/catalogs"],
-    ["/settings//catalogs", "/settings//catalogs"],
+    [
+      "/settings/catalogs?returnTo=https://spendy.invalid/a",
+      "/settings/catalogs?returnTo=https://spendy.invalid/a",
+    ],
   ])("keeps safe internal path %s", (value, expected) => {
     expect(resolveSafeRedirectPath(value)).toBe(expected);
   });
@@ -43,6 +46,9 @@ describe("resolveSafeRedirectPath", () => {
     "/.//evil.example",
     "/foo/..//evil.example",
     "/%2e%2e//evil.example",
+    "/settings//catalogs",
+    "/settings///catalogs",
+    "/settings/%2fcatalogs",
   ])("falls back to root for unsafe value %j", (value) => {
     expect(resolveSafeRedirectPath(value)).toBe("/");
   });
