@@ -86,6 +86,7 @@ describe("GET /auth/callback", () => {
     "%2F%5Cevil.example",
     "%2Fauth%2Fcallback",
     "%2Ffoo%2F..%2Fauth%2Fcallback",
+    "%2F..%2F%2Fevil.example",
   ])("falls back to root for unsafe next %s", async (next) => {
     const response = await GET(
       createCallbackRequest(`?code=auth-code&next=${next}`),

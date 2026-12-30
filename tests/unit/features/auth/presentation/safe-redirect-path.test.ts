@@ -35,6 +35,10 @@ describe("resolveSafeRedirectPath", () => {
     "/foo/../auth/callback",
     "/%61uth/callback",
     "/%E0%A4%A",
+    "/..//evil.example",
+    "/.//evil.example",
+    "/foo/..//evil.example",
+    "/%2e%2e//evil.example",
   ])("falls back to root for unsafe value %j", (value) => {
     expect(resolveSafeRedirectPath(value)).toBe("/");
   });

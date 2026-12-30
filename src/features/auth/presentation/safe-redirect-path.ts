@@ -50,7 +50,11 @@ export function resolveSafeRedirectPath(value: string | null): string {
     return FALLBACK_PATH;
   }
 
-  if (parsedUrl.origin !== PLACEHOLDER_ORIGIN) {
+  if (
+    parsedUrl.origin !== PLACEHOLDER_ORIGIN ||
+    !parsedUrl.pathname.startsWith("/") ||
+    parsedUrl.pathname.startsWith("//")
+  ) {
     return FALLBACK_PATH;
   }
 
