@@ -33,6 +33,7 @@ export interface AuthGateway {
     input: UpdatePasswordGatewayInput,
   ): Promise<Result<void, AuthenticationFailedError | AuthGatewayError>>;
   signOut(): Promise<Result<void, AuthGatewayError>>;
+  signOutCurrentSession(): Promise<Result<void, AuthGatewayError>>;
   exchangeCodeForSession(
     input: ExchangeCodeForSessionGatewayInput,
   ): Promise<Result<AuthenticatedUserRecord, AuthenticationFailedError | AuthGatewayError>>;

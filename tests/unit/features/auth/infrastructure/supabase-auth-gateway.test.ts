@@ -388,6 +388,47 @@ describe("SupabaseAuthGateway", () => {
     });
   });
 
+  describe("signOutCurrentSession", () => {
+    it("signs out the current session locally", async () => {
+      const { auth, gateway } = createGateway();
+      auth.signOut.mockResolvedValue({ error: null });
+
+      const result = await gateway.signOutCurrentSession();
+
+      expect(auth.signOut).toHaveBeenCalledTimes(1);
+      expect(auth.signOut).toHaveBeenCalledWith({ scope: "local" });
+      expect(isOk(result)).toBe(true);
+    });
+
+    it("maps provider failures to a gateway error", async () => {
+      const { auth, gateway } = createGateway();
+      auth.signOut.mockResolvedValue({
+        error: new AuthApiError("Service unavailable", 503, "unexpected_failure"),
+      });
+
+      const result = await gateway.signOutCurrentSession();
+
+      expect(isErr(result)).toBe(true);
+      if (isErr(result)) {
+        expect(result.error).toBeInstanceOf(AuthGatewayError);
+        expect(result.error.message).toBe("Supabase current-session sign-out failed");
+      }
+    });
+
+    it("maps unexpected thrown exceptions to a gateway error", async () => {
+      const { auth, gateway } = createGateway();
+      auth.signOut.mockRejectedValue(new Error("Network down"));
+
+      const result = await gateway.signOutCurrentSession();
+
+      expect(isErr(result)).toBe(true);
+      if (isErr(result)) {
+        expect(result.error).toBeInstanceOf(AuthGatewayError);
+        expect(result.error.message).toBe("Supabase current-session sign-out failed");
+      }
+    });
+  });
+
   describe("exchangeCodeForSession", () => {
     it("returns the authenticated user record on success", async () => {
       const { auth, gateway } = createGateway();

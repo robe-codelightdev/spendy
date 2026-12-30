@@ -12,8 +12,9 @@ spendy/
 │   ├── app/                        # THIN ROUTING LAYER (delegates to features)
 │   │   ├── (auth)/
 │   │   │   ├── login/page.tsx
-│   │   │   ├── recover/page.tsx
-│   │   │   └── auth/callback/route.ts
+│   │   │   └── recover/page.tsx
+│   │   ├── auth/
+│   │   │   └── callback/route.ts
 │   │   ├── (protected)/
 │   │   │   ├── layout.tsx          # Auth guard + PeriodProvider + Navigation
 │   │   │   ├── page.tsx            # Monthly Budgets Dashboard
@@ -109,6 +110,14 @@ spendy/
 - `src/shared/infrastructure/db/client.ts`: exports the `Database` type (`typeof db`) so infrastructure adapters can receive the Drizzle client through constructor injection without runtime imports of the eager client module.
 - `src/features/auth/infrastructure/drizzle-profile-provisioner.ts`: `DrizzleProfileProvisioner` implements `ProfileProvisioner` over an injected `Database`; it short-circuits when the profile exists, resolves the active `UYU` currency, inserts the initial profile with explicit defaults and audit actors using `ON CONFLICT (id) DO NOTHING`, and maps missing `UYU` to `BaseCurrencyUnavailableError` and other database failures to `ProfileProvisioningError`.
 - `src/features/auth/infrastructure/auth.container.ts`: `createAuthContainer()` constructs `DrizzleProfileProvisioner` with the shared `db` client and wires all six auth use cases: `GetAuthenticatedUserUseCase`, `LogoutUseCase`, `RequestPasswordResetUseCase`, `UpdatePasswordUseCase`, `LoginWithPasswordUseCase`, and `CompleteAuthCallbackUseCase`.
+
+## Auth Callback Route (Phase 1.4)
+
+- `src/app/auth/callback/route.ts`: `GET /auth/callback` exchanges the Supabase PKCE authorization code through `createAuthContainer()` and `CompleteAuthCallbackUseCase`, provisioning the initial profile and redirecting to a safe internal `next` path or `/`; missing codes and failures redirect to `/login?error=<public-code>`.
+- `src/features/auth/presentation/safe-redirect-path.ts`: validates internal `next` targets, rejecting absolute/protocol-relative URLs, backslashes (including encoded), control characters, repeated path slashes (including encoded), and `/auth/callback` self-references, with `/` fallback to avoid open redirects and redirect loops.
+- `src/features/auth/presentation/auth-callback-error-code.ts`: defines the closed public error code set (`missing_code`, `invalid_or_expired_link`, `auth_unavailable`, `invalid_account`, `profile_setup_failed`, `unexpected_error`), maps internal callback failures to public codes, and parses query error codes with exact-match allowlisting and generic fallback for manipulated values.
+- `src/shared/infrastructure/observability/default-observability.ts`: shared `Observability` instance (`ConsoleObservability`) injected into the auth container for callback/login use cases and used by the callback route for route-level failures. Entries record structured internal error details (`errorCode`, `errorName`, `errorMessage`, reasons, sanitized provider error codes) without authorization codes, tokens, or raw query text.
+- `CompleteAuthCallbackUseCase` and `LoginWithPasswordUseCase`: after a successful gateway authentication step, failures in identity validation or initial profile provisioning trigger best-effort `AuthGateway.signOutCurrentSession()` cleanup (which signs out only the current session with Supabase `scope: "local"`) to avoid dangling sessions, preserve the original error, and log cleanup failures separately through `Observability`.
 
 ## Related Documentation
 

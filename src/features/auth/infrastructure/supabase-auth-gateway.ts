@@ -190,6 +190,20 @@ export class SupabaseAuthGateway implements AuthGateway {
     }
   }
 
+  async signOutCurrentSession(): Promise<Result<void, AuthGatewayError>> {
+    try {
+      const result = await this.client.auth.signOut({ scope: "local" });
+
+      if (result.error) {
+        return err(new AuthGatewayError("Supabase current-session sign-out failed"));
+      }
+
+      return ok(undefined);
+    } catch {
+      return err(new AuthGatewayError("Supabase current-session sign-out failed"));
+    }
+  }
+
   async exchangeCodeForSession(
     input: ExchangeCodeForSessionGatewayInput,
   ): Promise<
