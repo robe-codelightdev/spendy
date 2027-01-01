@@ -44,7 +44,8 @@ spendy/
 │       ├── application/
 │       │   └── ports/              # Observability, FeatureFlags, ExchangeRateProvider, Clock
 │       ├── presentation/
-│       │   └── routes.ts           # Callable internal route builders
+│       │   ├── routes.ts           # Callable internal route builders
+│       │   └── components/         # Shared form primitives (TextField, PasswordField, FormMessage)
 │       ├── infrastructure/
 │       │   ├── request-pathname.ts # Internal x-pathname header contract
 │       │   ├── db/                 # Drizzle client, schema.ts, audit-columns.ts, migrations/
@@ -123,7 +124,7 @@ spendy/
 
 - `src/shared/presentation/routes.ts`: canonical callable internal route builders (`routes.home()`, `routes.auth.login({ error?, next? })`, `routes.auth.callback({ code?, next? })`, `routes.dashboard()`) returning relative paths with encoded query parameters and empty-value omission; `encodeRouteSegment` provides percent-encoding for future dynamic segments. Route folders remain literal under `src/app/`.
 - `src/app/layout.tsx` and `src/app/globals.css`: root layout with Plus Jakarta Sans (`next/font/google`), Spendy metadata, `NextIntlClientProvider` with messages, and semantic dark tokens/radii derived from the prototype palette (`surface`, `surface-container`, `on-surface`, `primary`, `outline-variant`, `error`, etc.). `src/app/auth/layout.tsx` provides the centered mobile-first auth shell (route handlers such as `/auth/callback` are not wrapped by it).
-- `src/shared/infrastructure/i18n/messages/{es,en}/auth.json`: `auth` namespace covering login labels/validation/errors, callback error codes plus generic fallback, dashboard placeholder, and logout copy. `common.json` holds shared brand/welcome copy.
+- `src/shared/infrastructure/i18n/messages/{es,en}/auth.json`: `auth` namespace covering login labels/validation/errors, callback error codes plus generic fallback, dashboard placeholder, and logout copy. `common.json` holds shared brand/welcome copy plus shared `showPassword`/`hidePassword` toggle labels.
 - `src/features/auth/presentation/login.schema.ts`: Zod schema trimming and bounding email and requiring a non-empty bounded password; validation issues return stable message keys for localized form feedback.
 - `src/features/auth/presentation/auth.actions.ts`: Server Actions (`loginAction`, `logoutAction`). Login validates with Zod, calls `createAuthContainer().loginWithPasswordUseCase`, maps failures to safe codes (`invalidCredentials`, `accountSetupFailed`, `generic`), and redirects to the safe `next` target or `/dashboard` on success; credentials and internal errors are never logged. Logout calls `logoutUseCase`, redirects to `/auth/login` on success, and returns a safe error state on failure.
 - `src/features/auth/presentation/login-form.tsx` and `logout-form.tsx`: mobile-first client forms using `useActionState`, localized `auth` messages, accessible field errors, password visibility toggle, and safe failure feedback.
@@ -132,6 +133,13 @@ spendy/
 - `src/features/auth/presentation/redirect-authenticated-visitor.ts`: redirects verified users to `/dashboard` on public entry routes (`/` and `/auth/login`) and fails open to public content on missing session or lookup error.
 - `src/app/(protected)/layout.tsx`: centralized route guard reading `x-pathname` from `headers()`, calling `requireAuthenticatedUser`, and rendering a minimal protected shell with `instant = false`. `src/app/(protected)/dashboard/page.tsx` renders the localized dashboard placeholder and logout control at `/dashboard`; new protected pages added under `(protected)` inherit the guard and shell.
 - `src/app/page.tsx`: public welcome page at `/`; verified authenticated visitors redirect to `/dashboard`, while unauthenticated or lookup-error requests render the public content (`instant = false`).
+
+## Shared Presentation Components (Phase 1.6)
+
+- `src/shared/presentation/components/text-field.tsx`: `TextField` wraps a labeled native input, accepts native input props plus optional `error` and `hint` text, and derives the error element id as `${id}-error` to wire `htmlFor`, `aria-invalid`, and `aria-describedby` consistently.
+- `src/shared/presentation/components/password-field.tsx`: `PasswordField` composes `TextField` with a show/hide visibility toggle (`aria-pressed`) and reads its accessible `aria-label` from the `common` namespace (`showPassword`/`hidePassword`); the rest of its copy remains caller-provided.
+- `src/shared/presentation/components/form-message.tsx`: `FormMessage` renders the shared `role="alert"` form/callback error banner or `null` when no message is provided.
+- Shared form components are presentational and translation-agnostic for feature copy: labels, placeholders, and already-translated error messages are passed as props, while feature validation keys stay in each feature's i18n namespace.
 
 ## Related Documentation
 

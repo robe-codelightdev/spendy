@@ -85,7 +85,18 @@ Split into small, independently reviewable changes:
 - [x] Login Zod schema, Server Action, and mobile-first form at `src/app/auth/login/page.tsx` with callback error feedback, safe `next` handling, and success redirect to validation target or `/dashboard`; `/` remains the public welcome page.
 - [x] Documentation updates for the route contract, proxy metadata, protected guard layering, login/logout flow, and roadmap.
 
-### 1.6 Password recovery flow — `phase-1-6-password-recovery`
+### 1.6 Shared form fields — `phase-1-6-shared-form-fields` (done)
+
+- [x] Shared presentational form components (`TextField`, `PasswordField`, `FormMessage`) under `src/shared/presentation/components/` with accessible error wiring and password visibility toggle.
+- [x] Move show/hide password labels to the `common` i18n namespace (`es`/`en`) while keeping feature validation keys in the `auth` namespace.
+- [x] Refactor `LoginForm` to compose the shared components with no behavior change.
+- [x] Documentation updates for shared presentation components and roadmap.
+
+**Deliverable:** login and future auth forms share accessible form primitives instead of duplicating input, password toggle, and error message markup.
+
+**Depends on:** Phase 1.5.
+
+### 1.7 Password recovery flow — `phase-1-7-password-recovery`
 
 - [ ] Recovery and reset-password messages in the `auth` i18n namespace for `es` and `en`.
 - [ ] Recovery Zod schema, Server Action, and mobile-first form following the prototype's recover card at `auth/recover/page.tsx`, sending the recovery link through the auth callback with `next=/auth/reset-password`.

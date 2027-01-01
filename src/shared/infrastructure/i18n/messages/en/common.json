@@ -1,6 +1,8 @@
 {
   "brandName": "Spendy",
   "preferences": "Preferences",
+  "showPassword": "Show password",
+  "hidePassword": "Hide password",
   "welcome": {
     "title": "Take control of your monthly budgets",
     "description": "Spendy helps you plan, track, and understand your monthly spending with clarity.",
