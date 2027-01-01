@@ -1,9 +1,9 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import Link from "next/link";
 import { useActionState } from "react";
 
+import { Button } from "@/shared/presentation/components/button";
 import { FormMessage } from "@/shared/presentation/components/form-message";
 import { PasswordField } from "@/shared/presentation/components/password-field";
 import { routes } from "@/shared/presentation/routes";
@@ -39,12 +39,9 @@ export function ResetPasswordForm() {
       />
 
       {showRecoveryCta ? (
-        <Link
-          href={routes.auth.recover()}
-          className="inline-flex w-full items-center justify-center rounded-md bg-primary px-6 py-2.5 text-sm font-semibold text-on-primary transition-colors hover:bg-on-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-        >
+        <Button href={routes.auth.recover()} variant="primary" fullWidth>
           {t("resetPassword.expiredCta")}
-        </Link>
+        </Button>
       ) : null}
 
       <PasswordField
@@ -75,15 +72,11 @@ export function ResetPasswordForm() {
         }
       />
 
-      <button
-        type="submit"
-        disabled={isPending}
-        className="inline-flex w-full items-center justify-center rounded-md bg-primary px-6 py-2.5 text-sm font-semibold text-on-primary transition-colors hover:bg-on-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-60"
-      >
+      <Button type="submit" disabled={isPending} variant="primary" fullWidth>
         {isPending
           ? t("resetPassword.submitting")
           : t("resetPassword.submit")}
-      </button>
+      </Button>
     </form>
   );
 }

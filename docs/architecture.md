@@ -47,7 +47,7 @@ spendy/
 │       │   └── ports/              # Observability, FeatureFlags, ExchangeRateProvider, Clock
 │       ├── presentation/
 │       │   ├── routes.ts           # Callable internal route builders
-│       │   └── components/         # Shared form primitives (TextField, PasswordField, FormMessage)
+│       │   └── components/         # Shared UI/form primitives (Button, Card, TextLink, TextField, PasswordField, FormMessage)
 │       ├── infrastructure/
 │       │   ├── app-url.ts          # Validated APP_URL origin helper for absolute links
 │       │   ├── request-pathname.ts # Internal x-pathname header contract
@@ -155,6 +155,16 @@ spendy/
 - `src/features/auth/presentation/reset-password.schema.ts`: Zod schema requiring `newPassword` and `confirmPassword`, both bounded to 256 characters, without trimming, and requiring an exact match; password strength remains enforced by Supabase.
 - `src/features/auth/presentation/auth.actions.ts`: `resetPasswordAction` re-verifies the session with `getOptionalAuthenticatedUser()` and fails closed with `expiredLink` when absent, calls `updatePasswordUseCase.execute({ password })`, maps `WeakPasswordError` to `weakPassword`, `SamePasswordError` to `samePassword`, `ReauthenticationRequiredError` to `reauthenticationRequired` after clearing the current session locally with `LogoutCurrentSessionUseCase`, other `AuthenticationFailedError` cases to `expiredLink`, and gateway/unexpected failures to `generic`, keeps the recovery session on success, and redirects to `/dashboard` without logging passwords. `UpdatePasswordUseCase` revokes other sessions with `signOut({ scope: "others" })` after a successful password update and logs revocation failures without failing the update.
 - `src/shared/infrastructure/i18n/messages/{es,en}/auth.json`: adds `login.forgotPassword`, `recover`, and `resetPassword` groups and generalizes callback link-failure copy so it applies to both sign-in and recovery links.
+
+## Shared UI Primitives (Phase 1.8)
+
+- `src/shared/presentation/components/button-variants.ts`: exports `ButtonVariant` (`primary`, `secondary`, `active`), `ButtonSize` (`sm`, `md`), and `buttonClassName`, which composes base button styles with a preset, size, optional full-width layout, and caller classes merged last through `tailwind-merge` so conflicting Tailwind utilities are overridden deterministically.
+- `src/shared/presentation/components/button.tsx`: exports `Button`, a presentational component with no `"use client"` directive that renders a native `<button>` by default (`type="button"` unless overridden) or a Next.js `Link` when `href` is supplied, forwarding native attributes and applying `buttonClassName`. Presets are `primary` (solid primary action), `secondary` (outlined surface action), and `active` (tinted selected-state styling; callers set `aria-current`/`aria-pressed` semantics).
+- `src/shared/presentation/components/card.tsx`: exports `Card`, which renders the standard surface-container card frame (`rounded-lg border border-outline-variant bg-surface-container p-6 sm:p-8`) as a `div` by default or a `section`/`article` via `as`, forwarding native attributes and merging caller overrides with `tailwind-merge`.
+- `src/shared/presentation/components/text-link.tsx`: exports `TextLink`, wrapping Next.js `Link` with shared inline-flex/focus styles and `primary` or `muted` tones, forwarding anchor and accessibility attributes and merging caller overrides with `tailwind-merge`.
+- Shared UI primitives are presentational and translation-agnostic: content, labels, icons, and accessible names are caller-provided. `TextField`, `PasswordField`, and `FormMessage` remain unchanged.
+- `src/features/auth/presentation/auth-card.tsx`: `AuthCard` composes `Card as="section"` with `w-full max-w-md` and a caller-provided translated `aria-label`; login, recover, and both reset-password states compose it as their card surface.
+- `src/features/auth/presentation/auth-header.tsx`: `AuthHeader` composes the icon circle (`primary` or `error` tone, icon wrapper hidden from assistive technology), semantic `h1` title, and optional description; recover and reset-password compose it, while login keeps its centered brand header. Auth forms and pages use `Button` for primary/secondary actions and button-styled links, and `TextLink` for inline links; logout uses the secondary preset with explicit `sm:w-auto` and danger hover overrides.
 
 ## Related Documentation
 

@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 
 import { parseAuthCallbackErrorCode } from "@/features/auth/presentation/auth-callback-error-code";
+import { AuthCard } from "@/features/auth/presentation/auth-card";
 import { LoginForm } from "@/features/auth/presentation/login-form";
 import { redirectAuthenticatedVisitor } from "@/features/auth/presentation/redirect-authenticated-visitor";
 import { resolveSafeInternalPath } from "@/features/auth/presentation/safe-redirect-path";
@@ -35,10 +36,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   const safeNext = resolveSafeInternalPath(rawNext);
 
   return (
-    <section
-      aria-label={authTranslations("login.title")}
-      className="w-full max-w-md rounded-lg border border-outline-variant bg-surface-container p-6 sm:p-8"
-    >
+    <AuthCard label={authTranslations("login.title")}>
       <div className="mb-6 flex flex-col items-center gap-2 text-center">
         <div className="flex items-center gap-1">
           <svg
@@ -73,6 +71,6 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         callbackErrorMessage={callbackErrorMessage}
         nextPath={safeNext}
       />
-    </section>
+    </AuthCard>
   );
 }

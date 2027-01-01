@@ -1,12 +1,13 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import Link from "next/link";
 import { useActionState, useState } from "react";
 
+import { Button } from "@/shared/presentation/components/button";
 import { FormMessage } from "@/shared/presentation/components/form-message";
 import { PasswordField } from "@/shared/presentation/components/password-field";
 import { TextField } from "@/shared/presentation/components/text-field";
+import { TextLink } from "@/shared/presentation/components/text-link";
 import { routes } from "@/shared/presentation/routes";
 
 import { loginAction, type LoginActionState } from "./auth.actions";
@@ -66,21 +67,14 @@ export function LoginForm({ callbackErrorMessage, nextPath }: LoginFormProps) {
       />
 
       <div className="flex justify-end">
-        <Link
-          href={routes.auth.recover()}
-          className="text-sm font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-        >
+        <TextLink href={routes.auth.recover()}>
           {t("login.forgotPassword")}
-        </Link>
+        </TextLink>
       </div>
 
-      <button
-        type="submit"
-        disabled={isPending}
-        className="inline-flex w-full items-center justify-center rounded-md bg-primary px-6 py-2.5 text-sm font-semibold text-on-primary transition-colors hover:bg-on-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-60"
-      >
+      <Button type="submit" disabled={isPending} variant="primary" fullWidth>
         {isPending ? t("login.submitting") : t("login.submit")}
-      </button>
+      </Button>
     </form>
   );
 }
