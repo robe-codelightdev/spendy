@@ -16,6 +16,7 @@ export class FakeAuthGateway implements AuthGateway {
   updatePasswordCalls: UpdatePasswordGatewayInput[] = [];
   signOutCalls = 0;
   signOutCurrentSessionCalls = 0;
+  signOutOtherSessionsCalls = 0;
   exchangeCodeForSessionCalls: ExchangeCodeForSessionGatewayInput[] = [];
   getUserCalls = 0;
 
@@ -28,6 +29,7 @@ export class FakeAuthGateway implements AuthGateway {
   updatePasswordResult: Result<void, AuthenticationFailedError | AuthGatewayError> = ok(undefined);
   signOutResult: Result<void, AuthGatewayError> = ok(undefined);
   signOutCurrentSessionResult: Result<void, AuthGatewayError> = ok(undefined);
+  signOutOtherSessionsResult: Result<void, AuthGatewayError> = ok(undefined);
   exchangeCodeForSessionResult: Result<
     AuthenticatedUserRecord,
     AuthenticationFailedError | AuthGatewayError
@@ -63,6 +65,11 @@ export class FakeAuthGateway implements AuthGateway {
   async signOutCurrentSession(): Promise<Result<void, AuthGatewayError>> {
     this.signOutCurrentSessionCalls += 1;
     return this.signOutCurrentSessionResult;
+  }
+
+  async signOutOtherSessions(): Promise<Result<void, AuthGatewayError>> {
+    this.signOutOtherSessionsCalls += 1;
+    return this.signOutOtherSessionsResult;
   }
 
   async exchangeCodeForSession(

@@ -538,11 +538,15 @@ The `/auth/reset-password` page SHALL verify the session server-side. With a ver
 
 ### Requirement: Reset-password form updates the password with confirmation
 
-The reset-password form SHALL collect a new password and a confirmation through password fields with password-manager-friendly autocomplete, validate required values, maximum length, and exact confirmation match without trimming passwords, and invoke the password update use case with the new password. Password strength policy SHALL remain delegated to Supabase. On success the action SHALL keep the session and redirect to `/dashboard`.
+The reset-password form SHALL collect a new password and a confirmation through password fields with password-manager-friendly autocomplete, validate required values, maximum length, and exact confirmation match without trimming passwords, and invoke the password update use case with the new password. Password strength policy SHALL remain delegated to Supabase. On success the use case SHALL revoke all other sessions while keeping the current session, and the action SHALL redirect to `/dashboard`.
 
 #### Scenario: Matching valid passwords update the password
 - **WHEN** a visitor with a verified session submits matching non-empty passwords within the length limit
-- **THEN** the action invokes the password update use case with the new password and redirects to `/dashboard`
+- **THEN** the action invokes the password update use case with the new password, revokes other sessions, and redirects to `/dashboard`
+
+#### Scenario: Other-session revocation failure does not undo the password update
+- **WHEN** the password update succeeds but revoking other sessions fails
+- **THEN** the current session remains active, the failure is logged without sensitive input, and the action still redirects to `/dashboard`
 
 #### Scenario: Invalid reset input returns field errors
 - **WHEN** the new password is missing, exceeds the maximum length, or does not match the confirmation

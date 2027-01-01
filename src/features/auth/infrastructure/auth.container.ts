@@ -34,6 +34,9 @@ export async function createAuthContainer() {
       authGateway,
     ),
     requestPasswordResetUseCase: new RequestPasswordResetUseCase(authGateway),
-    updatePasswordUseCase: new UpdatePasswordUseCase(authGateway),
+    updatePasswordUseCase: new UpdatePasswordUseCase(
+      authGateway,
+      observability,
+    ),
   };
 }

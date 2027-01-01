@@ -261,6 +261,28 @@ export class SupabaseAuthGateway implements AuthGateway {
     }
   }
 
+  async signOutOtherSessions(): Promise<Result<void, AuthGatewayError>> {
+    try {
+      const result = await this.client.auth.signOut({ scope: "others" });
+
+      if (result.error) {
+        return err(
+          new AuthGatewayError(
+            `Supabase other-session sign-out failed (${formatAuthError(result.error)})`,
+          ),
+        );
+      }
+
+      return ok(undefined);
+    } catch (error) {
+      return err(
+        new AuthGatewayError(
+          `Supabase other-session sign-out failed (${formatUnknownError(error)})`,
+        ),
+      );
+    }
+  }
+
   async exchangeCodeForSession(
     input: ExchangeCodeForSessionGatewayInput,
   ): Promise<
