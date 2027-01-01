@@ -29,7 +29,7 @@
 
 - [x] 5.1 Run `pnpm lint`, `pnpm typecheck`, `pnpm test:unit`, and `pnpm build`; verify all pass with no cache-components/runtime-data errors.
 - [ ] 5.2 Perform a manual full recovery flow with a local Supabase project: request a recovery email from `/auth/recover`, confirm the neutral success message, open the link through `/auth/callback?next=/auth/reset-password`, update the password, land on `/dashboard`, and verify invalid/expired link and weak/same-password feedback paths; confirm the Supabase redirect allowlist and `APP_URL` setup work as documented.
-- [ ] 5.3 Update `docs/implementation-roadmap.md` Phase 1.7 entries to match the delivered scope and mark the phase complete; verify no stale Phase 1.7 items or paths remain.
+- [x] 5.3 Update `docs/implementation-roadmap.md` Phase 1.7 entries to match the delivered scope and mark the phase complete; verify no stale Phase 1.7 items or paths remain.
 
 ## Workflow follow-up
 
