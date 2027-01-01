@@ -9,6 +9,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { AuthGatewayError } from "@/features/auth/domain/auth-gateway.error";
 import { AuthenticationFailedError } from "@/features/auth/domain/authentication-failed.error";
+import { ReauthenticationRequiredError } from "@/features/auth/domain/reauthentication-required.error";
 import { SamePasswordError } from "@/features/auth/domain/same-password.error";
 import { WeakPasswordError } from "@/features/auth/domain/weak-password.error";
 import { SupabaseAuthGateway } from "@/features/auth/infrastructure/supabase-auth-gateway";
@@ -277,6 +278,28 @@ describe("SupabaseAuthGateway", () => {
         expect(result.error.code).toBe("SAME_PASSWORD");
       }
     });
+
+    it.each(["reauthentication_needed", "reauthentication_not_valid"])(
+      "maps a %s rejection to a reauthentication-required error",
+      async (code) => {
+        const { auth, gateway } = createGateway();
+        auth.updateUser.mockResolvedValue({
+          data: { user: null },
+          error: new AuthApiError("Reauthentication required", 400, code),
+        });
+
+        const result = await gateway.updatePassword({
+          password: "new-secret-password",
+        });
+
+        expect(isErr(result)).toBe(true);
+        if (isErr(result)) {
+          expect(result.error).toBeInstanceOf(ReauthenticationRequiredError);
+          expect(result.error).toBeInstanceOf(AuthenticationFailedError);
+          expect(result.error.code).toBe("REAUTHENTICATION_REQUIRED");
+        }
+      },
+    );
 
     it("maps a missing session to an authentication failure", async () => {
       const { auth, gateway } = createGateway();

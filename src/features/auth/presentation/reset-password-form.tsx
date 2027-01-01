@@ -27,6 +27,8 @@ export function ResetPasswordForm() {
   const confirmPasswordError =
     state.status === "error" ? state.fieldErrors?.confirmPassword : undefined;
   const formError = state.status === "error" ? state.formError : undefined;
+  const showRecoveryCta =
+    formError === "expiredLink" || formError === "reauthenticationRequired";
 
   return (
     <form action={formAction} noValidate className="flex flex-col gap-4">
@@ -36,7 +38,7 @@ export function ResetPasswordForm() {
         }
       />
 
-      {formError === "expiredLink" ? (
+      {showRecoveryCta ? (
         <Link
           href={routes.auth.recover()}
           className="inline-flex w-full items-center justify-center rounded-md bg-primary px-6 py-2.5 text-sm font-semibold text-on-primary transition-colors hover:bg-on-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"

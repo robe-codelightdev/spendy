@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AuthGatewayError } from "@/features/auth/domain/auth-gateway.error";
 import { AuthenticationFailedError } from "@/features/auth/domain/authentication-failed.error";
 import { AuthUser } from "@/features/auth/domain/auth-user.entity";
+import { ReauthenticationRequiredError } from "@/features/auth/domain/reauthentication-required.error";
 import { SamePasswordError } from "@/features/auth/domain/same-password.error";
 import { WeakPasswordError } from "@/features/auth/domain/weak-password.error";
 import { err, ok } from "@/shared/domain/result";
@@ -12,13 +13,18 @@ const {
   createAuthContainerMock,
   getOptionalAuthenticatedUserMock,
   headersMock,
+  logoutCurrentSessionExecuteMock,
   observabilityErrorMock,
   redirectMock,
   updatePasswordExecuteMock,
 } = vi.hoisted(() => {
   const updatePasswordExecuteMock = vi.fn();
+  const logoutCurrentSessionExecuteMock = vi.fn();
   const createAuthContainerMock = vi.fn(async () => ({
     updatePasswordUseCase: { execute: updatePasswordExecuteMock },
+    logoutCurrentSessionUseCase: {
+      execute: logoutCurrentSessionExecuteMock,
+    },
   }));
   const getOptionalAuthenticatedUserMock = vi.fn();
   const observabilityErrorMock = vi.fn();
@@ -31,6 +37,7 @@ const {
     createAuthContainerMock,
     getOptionalAuthenticatedUserMock,
     headersMock,
+    logoutCurrentSessionExecuteMock,
     observabilityErrorMock,
     redirectMock,
     updatePasswordExecuteMock,
@@ -94,6 +101,8 @@ beforeEach(() => {
   getOptionalAuthenticatedUserMock.mockResolvedValue(TEST_USER);
   headersMock.mockReset();
   headersMock.mockResolvedValue(new Headers());
+  logoutCurrentSessionExecuteMock.mockReset();
+  logoutCurrentSessionExecuteMock.mockResolvedValue(ok(undefined));
   observabilityErrorMock.mockReset();
   redirectMock.mockClear();
   updatePasswordExecuteMock.mockReset();
@@ -176,6 +185,7 @@ describe("resetPasswordAction", () => {
   it.each([
     [new WeakPasswordError(), "weakPassword"],
     [new SamePasswordError(), "samePassword"],
+    [new ReauthenticationRequiredError(), "reauthenticationRequired"],
     [new AuthenticationFailedError(), "expiredLink"],
     [new AuthGatewayError(), "generic"],
   ] as const)(
@@ -196,8 +206,62 @@ describe("resetPasswordAction", () => {
         formError: expectedFormError,
       });
       expect(redirectMock).not.toHaveBeenCalled();
+      if (error instanceof ReauthenticationRequiredError) {
+        expect(logoutCurrentSessionExecuteMock).toHaveBeenCalledTimes(1);
+      } else {
+        expect(logoutCurrentSessionExecuteMock).not.toHaveBeenCalled();
+      }
     },
   );
+
+  it("returns a generic error without offering the recovery link when clearing the current session fails", async () => {
+    updatePasswordExecuteMock.mockResolvedValue(
+      err(new ReauthenticationRequiredError()),
+    );
+    logoutCurrentSessionExecuteMock.mockResolvedValue(
+      err(new AuthGatewayError()),
+    );
+
+    const result = await resetPasswordAction(
+      INITIAL_STATE,
+      createFormData({
+        newPassword: "new-secret",
+        confirmPassword: "new-secret",
+      }),
+    );
+
+    expect(result).toEqual({ status: "error", formError: "generic" });
+    expect(logoutCurrentSessionExecuteMock).toHaveBeenCalledTimes(1);
+    expect(observabilityErrorMock).toHaveBeenCalledWith("Auth action failed", {
+      feature: "auth",
+      operation: "reset_password_reauth_sign_out",
+      errorCode: "UNEXPECTED_ERROR",
+    });
+    expect(redirectMock).not.toHaveBeenCalled();
+  });
+
+  it("returns a generic error without leaking details when clearing the current session throws", async () => {
+    updatePasswordExecuteMock.mockResolvedValue(
+      err(new ReauthenticationRequiredError()),
+    );
+    logoutCurrentSessionExecuteMock.mockRejectedValue(
+      new Error("sign-out failure with super-secret-password"),
+    );
+
+    const result = await resetPasswordAction(
+      INITIAL_STATE,
+      createFormData({
+        newPassword: "super-secret-password",
+        confirmPassword: "super-secret-password",
+      }),
+    );
+
+    expect(result).toEqual({ status: "error", formError: "generic" });
+    expect(JSON.stringify(observabilityErrorMock.mock.calls)).not.toContain(
+      "super-secret-password",
+    );
+    expect(redirectMock).not.toHaveBeenCalled();
+  });
 
   it("maps unexpected failures to a generic error without logging the password", async () => {
     updatePasswordExecuteMock.mockRejectedValue(

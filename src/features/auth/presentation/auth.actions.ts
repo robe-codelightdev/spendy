@@ -17,6 +17,7 @@ import type { RequestPasswordResetOutput } from "../application/dtos/request-pas
 import type { UpdatePasswordOutput } from "../application/dtos/update-password.dto";
 import { AuthenticationFailedError } from "../domain/authentication-failed.error";
 import { ProfileProvisioningError } from "../domain/profile-provisioning.error";
+import { ReauthenticationRequiredError } from "../domain/reauthentication-required.error";
 import { SamePasswordError } from "../domain/same-password.error";
 import { WeakPasswordError } from "../domain/weak-password.error";
 import { createAuthContainer } from "../infrastructure/auth.container";
@@ -66,6 +67,7 @@ export type ResetPasswordFormError =
   | "weakPassword"
   | "samePassword"
   | "expiredLink"
+  | "reauthenticationRequired"
   | "generic";
 
 export type ResetPasswordFieldErrors = Partial<
@@ -141,6 +143,10 @@ function resolveResetPasswordFormError(
 
   if (error instanceof SamePasswordError) {
     return "samePassword";
+  }
+
+  if (error instanceof ReauthenticationRequiredError) {
+    return "reauthenticationRequired";
   }
 
   if (error instanceof AuthenticationFailedError) {
@@ -330,8 +336,9 @@ async function executeResetPasswordAction(
   }
 
   let updateOutput: UpdatePasswordOutput;
+  let container: Awaited<ReturnType<typeof createAuthContainer>>;
   try {
-    const container = await createAuthContainer();
+    container = await createAuthContainer();
     updateOutput = await container.updatePasswordUseCase.execute({
       password: parsed.data.newPassword,
     });
@@ -341,6 +348,22 @@ async function executeResetPasswordAction(
   }
 
   if (isErr(updateOutput)) {
+    if (updateOutput.error instanceof ReauthenticationRequiredError) {
+      try {
+        const signOutOutput =
+          await container.logoutCurrentSessionUseCase.execute();
+        if (isErr(signOutOutput)) {
+          logUnexpectedFailure("reset_password_reauth_sign_out");
+          return { status: "error", formError: "generic" };
+        }
+      } catch {
+        logUnexpectedFailure("reset_password_reauth_sign_out");
+        return { status: "error", formError: "generic" };
+      }
+
+      return { status: "error", formError: "reauthenticationRequired" };
+    }
+
     return {
       status: "error",
       formError: resolveResetPasswordFormError(updateOutput.error),

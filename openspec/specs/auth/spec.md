@@ -554,7 +554,7 @@ The reset-password form SHALL collect a new password and a confirmation through 
 
 ### Requirement: Reset-password failures return user-safe feedback
 
-The reset-password action SHALL fail closed without a verified session and SHALL map password update failures to safe localized outcomes: weak passwords to a weak-password message, reused passwords to a same-password message, invalid or expired sessions to an expired-link outcome, and provider or unexpected failures to a generic message without exposing internals or logging passwords.
+The reset-password action SHALL fail closed without a verified session and SHALL map password update failures to safe localized outcomes: weak passwords to a weak-password message, reused passwords to a same-password message, reauthentication-required rejections to a dedicated reauthentication outcome after clearing the current session locally, invalid or expired sessions to an expired-link outcome, and provider or unexpected failures to a generic message without exposing internals or logging passwords.
 
 #### Scenario: Weak password is reported specifically
 - **WHEN** Supabase rejects the new password as weak
@@ -564,8 +564,12 @@ The reset-password action SHALL fail closed without a verified session and SHALL
 - **WHEN** Supabase rejects the new password as matching the current password
 - **THEN** the form shows a localized same-password message
 
+#### Scenario: Reauthentication-required rejection allows requesting a new link
+- **WHEN** Supabase rejects the password update because reauthentication is required or invalid
+- **THEN** the action clears only the current session locally, the form shows a localized reauthentication-required message with the recovery call to action, and `/auth/recover` is reachable without manually signing out
+
 #### Scenario: Expired recovery session is reported safely
-- **WHEN** the password update fails because the session is missing, expired, or rejected
+- **WHEN** the password update fails because the session is missing or expired
 - **THEN** the form shows a localized expired or invalid link outcome without redirecting to `/dashboard`
 
 #### Scenario: Missing session fails closed

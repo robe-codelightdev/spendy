@@ -19,6 +19,7 @@ import type {
 } from "../application/ports/auth-gateway.port";
 import { AuthGatewayError } from "../domain/auth-gateway.error";
 import { AuthenticationFailedError } from "../domain/authentication-failed.error";
+import { ReauthenticationRequiredError } from "../domain/reauthentication-required.error";
 import { SamePasswordError } from "../domain/same-password.error";
 import { WeakPasswordError } from "../domain/weak-password.error";
 
@@ -42,6 +43,8 @@ const SESSION_REFRESH_REJECTION_CODES = new Set([
 const PASSWORD_UPDATE_AUTH_FAILURE_CODES = new Set([
   "session_not_found",
   "session_expired",
+]);
+const REAUTHENTICATION_REQUIRED_CODES = new Set([
   "reauthentication_needed",
   "reauthentication_not_valid",
 ]);
@@ -117,6 +120,10 @@ function mapUpdatePasswordError(
 
   if (error.code === "same_password") {
     return new SamePasswordError();
+  }
+
+  if (hasErrorCode(error, REAUTHENTICATION_REQUIRED_CODES)) {
+    return new ReauthenticationRequiredError();
   }
 
   if (

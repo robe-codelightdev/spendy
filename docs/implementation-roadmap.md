@@ -96,13 +96,14 @@ Split into small, independently reviewable changes:
 
 **Depends on:** Phase 1.5.
 
-### 1.7 Password recovery flow — `phase-1-7-password-recovery` (done)
+### 1.7 Password recovery flow — `phase-1-7-password-recovery` (pending final verification)
 
 - [x] Recovery and reset-password messages in the `auth` i18n namespace for `es` and `en`, with recovery-compatible callback link-failure copy.
 - [x] `APP_URL` origin validation (`src/shared/infrastructure/app-url.ts`), recovery redirect builder, and route builders for `/auth/recover` and `/auth/reset-password`.
 - [x] Recovery Zod schema, Server Action, and mobile-first form following the prototype's recover card at `auth/recover/page.tsx`, sending the recovery link through the auth callback with `next=/auth/reset-password` and showing neutral feedback.
 - [x] Reset-password Zod schema, Server Action using `UpdatePasswordUseCase`, and mobile-first form at `auth/reset-password/page.tsx` with server-verified session guard and expired-link state.
 - [x] Unit tests for schemas, actions, helpers, and routes; architecture/security/README documentation; and request-time session reads with `io()` to avoid prerender `Date.now()` errors.
+- [ ] Manual full recovery verification with Supabase: local password update was verified manually, but the neutral confirmation, invalid/expired and weak/same-password feedback paths, and the documented redirect allowlist/`APP_URL` setup still require confirmation.
 
 **Deliverable:** users can sign in, reach a protected dashboard placeholder, sign out, recover access through the callback and reset-password flow, complete auth callbacks, and access protected routes guarded server-side by verified Supabase users; profiles are created on first sign-in.
 
