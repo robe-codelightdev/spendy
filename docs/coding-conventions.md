@@ -25,7 +25,11 @@
 5. **Single Responsibility & No Barrel Files:**
    - One primary class/interface per file. Avoid generic `utils.ts` or `helpers.ts`.
    - Do NOT create `index.ts` barrel re-exports inside `src/features/`. Always use explicit path imports.
-6. **Database Naming:**
+6. **Route Builders:**
+   - Internal application paths MUST be referenced through the callable route functions in `src/shared/presentation/routes.ts` (for example `routes.home()`, `routes.auth.login({ error, next })`, `routes.auth.callback()`, `routes.dashboard()`), not duplicated string literals.
+   - Route functions MUST return relative internal paths starting with `/`, encode optional query parameters, and omit absent or empty values. Future parameterized routes MUST expose callable builders that percent-encode each dynamic segment (`encodeRouteSegment`).
+   - Next.js route discovery still uses literal folders and files under `src/app/`; only code references use the shared route contract.
+7. **Database Naming:**
    - PostgreSQL tables and columns use `snake_case` (`monthly_budgets`, `allocated_amount_cents`, `expense_occurred_at`), mapped to `camelCase` in Drizzle TypeScript schemas.
 
 ## Related Documentation

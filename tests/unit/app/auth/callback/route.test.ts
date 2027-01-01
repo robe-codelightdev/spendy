@@ -7,6 +7,7 @@ import { BaseCurrencyUnavailableError } from "@/features/auth/domain/base-curren
 import { InvalidAuthUserError } from "@/features/auth/domain/invalid-auth-user.error";
 import { ProfileProvisioningError } from "@/features/auth/domain/profile-provisioning.error";
 import { err, ok } from "@/shared/domain/result";
+import { getRequestIdFromContext } from "@/shared/infrastructure/observability/request-context";
 
 const { createAuthContainerMock, completeAuthCallbackExecuteMock, observabilityErrorMock } =
   vi.hoisted(() => {
@@ -74,10 +75,25 @@ describe("GET /auth/callback", () => {
     expect(observabilityErrorMock).not.toHaveBeenCalled();
   });
 
-  it("redirects to root when next is missing", async () => {
+  it("redirects to dashboard when next is missing", async () => {
     const response = await GET(createCallbackRequest("?code=auth-code"));
 
-    expect(getLocation(response)).toBe("https://spendy.example/");
+    expect(getLocation(response)).toBe("https://spendy.example/dashboard");
+  });
+
+  it("runs the callback use case within the request observability context", async () => {
+    completeAuthCallbackExecuteMock.mockImplementation(async () => {
+      expect(getRequestIdFromContext()).toBe("request-123");
+      return ok(USER);
+    });
+    const request = new NextRequest(
+      "https://spendy.example/auth/callback?code=auth-code",
+      { headers: { "x-request-id": "request-123" } },
+    );
+
+    await GET(request);
+
+    expect(getRequestIdFromContext()).toBeUndefined();
   });
 
   it.each([
@@ -87,12 +103,12 @@ describe("GET /auth/callback", () => {
     "%2Fauth%2Fcallback",
     "%2Ffoo%2F..%2Fauth%2Fcallback",
     "%2F..%2F%2Fevil.example",
-  ])("falls back to root for unsafe next %s", async (next) => {
+  ])("falls back to dashboard for unsafe next %s", async (next) => {
     const response = await GET(
       createCallbackRequest(`?code=auth-code&next=${next}`),
     );
 
-    expect(getLocation(response)).toBe("https://spendy.example/");
+    expect(getLocation(response)).toBe("https://spendy.example/dashboard");
   });
 
   it("reports missing code without invoking the use case", async () => {
@@ -101,7 +117,7 @@ describe("GET /auth/callback", () => {
     expect(createAuthContainerMock).not.toHaveBeenCalled();
     expect(completeAuthCallbackExecuteMock).not.toHaveBeenCalled();
     expect(getLocation(response)).toBe(
-      "https://spendy.example/login?error=missing_code",
+      "https://spendy.example/auth/login?error=missing_code",
     );
     expect(observabilityErrorMock).toHaveBeenCalledWith("Auth callback failed", {
       feature: "auth",
@@ -118,7 +134,7 @@ describe("GET /auth/callback", () => {
     expect(createAuthContainerMock).not.toHaveBeenCalled();
     expect(completeAuthCallbackExecuteMock).not.toHaveBeenCalled();
     expect(getLocation(response)).toBe(
-      "https://spendy.example/login?error=invalid_or_expired_link",
+      "https://spendy.example/auth/login?error=invalid_or_expired_link",
     );
     expect(observabilityErrorMock).toHaveBeenCalledWith("Auth callback failed", {
       feature: "auth",
@@ -134,7 +150,7 @@ describe("GET /auth/callback", () => {
     );
 
     expect(getLocation(response)).toBe(
-      "https://spendy.example/login?error=invalid_or_expired_link",
+      "https://spendy.example/auth/login?error=invalid_or_expired_link",
     );
     expect(observabilityErrorMock).toHaveBeenCalledWith("Auth callback failed", {
       feature: "auth",
@@ -155,7 +171,7 @@ describe("GET /auth/callback", () => {
     const response = await GET(createCallbackRequest("?code=auth-code"));
 
     expect(getLocation(response)).toBe(
-      `https://spendy.example/login?error=${expectedCode}`,
+      `https://spendy.example/auth/login?error=${expectedCode}`,
     );
   });
 
@@ -165,7 +181,7 @@ describe("GET /auth/callback", () => {
     const response = await GET(createCallbackRequest("?code=super-secret-code"));
 
     expect(getLocation(response)).toBe(
-      "https://spendy.example/login?error=unexpected_error",
+      "https://spendy.example/auth/login?error=unexpected_error",
     );
     expect(observabilityErrorMock).toHaveBeenCalledWith("Auth callback failed", {
       feature: "auth",

@@ -1,3 +1,9 @@
 {
-  "preferences": "Preferencias"
+  "brandName": "Spendy",
+  "preferences": "Preferencias",
+  "welcome": {
+    "title": "Controla tus presupuestos mensuales",
+    "description": "Spendy te ayuda a planificar, registrar y entender tus gastos mensuales con claridad.",
+    "signIn": "Iniciar sesión"
+  }
 }

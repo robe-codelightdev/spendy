@@ -106,10 +106,17 @@ describe("updateSupabaseSession", () => {
     expect(response.headers.get("Pragma")).toBe("no-cache");
     expect(response.status).toBe(200);
     expect(response.headers.get("location")).toBeNull();
+    expect(response.headers.get("x-middleware-request-x-pathname")).toBe(
+      "/dashboard",
+    );
+    expect(response.headers.get("x-request-id")).toEqual(expect.any(String));
+    expect(response.headers.get("x-middleware-request-x-request-id")).toBe(
+      response.headers.get("x-request-id"),
+    );
   });
 
   it("passes through without redirecting when no session is refreshed", async () => {
-    const request = new NextRequest("http://localhost/login", {
+    const request = new NextRequest("http://localhost/auth/login", {
       headers: { cookie: "sb-access-token=existing-token" },
     });
 
@@ -123,5 +130,46 @@ describe("updateSupabaseSession", () => {
     expect(cookieOptions.getAll()).toEqual([
       { name: "sb-access-token", value: "existing-token" },
     ]);
+    expect(response.headers.get("x-middleware-request-x-pathname")).toBe(
+      "/auth/login",
+    );
+    expect(response.headers.get("x-request-id")).toEqual(expect.any(String));
+  });
+
+  it("overwrites a client-supplied pathname header and forwards pathname plus query", async () => {
+    const request = new NextRequest("http://localhost/dashboard?tab=x", {
+      headers: { "x-pathname": "/spoofed" },
+    });
+
+    const response = await updateSupabaseSession(request);
+
+    expect(response.headers.get("x-middleware-request-x-pathname")).toBe(
+      "/dashboard?tab=x",
+    );
+  });
+
+  it("forwards an explicit pathname option", async () => {
+    const request = new NextRequest("http://localhost/dashboard");
+
+    const response = await updateSupabaseSession(request, {
+      pathname: "/settings/catalogs?tab=y",
+    });
+
+    expect(response.headers.get("x-middleware-request-x-pathname")).toBe(
+      "/settings/catalogs?tab=y",
+    );
+  });
+
+  it("forwards an explicit request id to request and response headers", async () => {
+    const request = new NextRequest("http://localhost/dashboard");
+
+    const response = await updateSupabaseSession(request, {
+      requestId: "request-123",
+    });
+
+    expect(response.headers.get("x-request-id")).toBe("request-123");
+    expect(response.headers.get("x-middleware-request-x-request-id")).toBe(
+      "request-123",
+    );
   });
 });

@@ -58,6 +58,20 @@ function isSessionMissing(error: AuthError): boolean {
   );
 }
 
+function formatAuthError(error: AuthError): string {
+  const code = typeof error.code === "string" ? error.code : "unknown_code";
+  const status = typeof error.status === "number" ? String(error.status) : "no_status";
+  return `name=${error.name}; code=${code}; status=${status}; message=${error.message}`;
+}
+
+function formatUnknownError(error: unknown): string {
+  if (error instanceof Error) {
+    return `name=${error.name}; message=${error.message}`;
+  }
+
+  return "unknown_error";
+}
+
 function toAuthenticatedUserRecord(user: User): AuthenticatedUserRecord {
   return {
     id: user.id,
@@ -75,7 +89,7 @@ function mapSignInError(
     return new AuthenticationFailedError();
   }
 
-  return new AuthGatewayError("Supabase sign-in failed");
+  return new AuthGatewayError(`Supabase sign-in failed (${formatAuthError(error)})`);
 }
 
 function mapCodeExchangeError(
@@ -89,7 +103,9 @@ function mapCodeExchangeError(
     return new AuthenticationFailedError();
   }
 
-  return new AuthGatewayError("Supabase code exchange failed");
+  return new AuthGatewayError(
+    `Supabase code exchange failed (${formatAuthError(error)})`,
+  );
 }
 
 function mapUpdatePasswordError(
@@ -110,7 +126,9 @@ function mapUpdatePasswordError(
     return new AuthenticationFailedError();
   }
 
-  return new AuthGatewayError("Supabase password update failed");
+  return new AuthGatewayError(
+    `Supabase password update failed (${formatAuthError(error)})`,
+  );
 }
 
 export class SupabaseAuthGateway implements AuthGateway {
@@ -135,8 +153,12 @@ export class SupabaseAuthGateway implements AuthGateway {
       }
 
       return ok(toAuthenticatedUserRecord(result.data.user));
-    } catch {
-      return err(new AuthGatewayError("Supabase sign-in failed"));
+    } catch (error) {
+      return err(
+        new AuthGatewayError(
+          `Supabase sign-in failed (${formatUnknownError(error)})`,
+        ),
+      );
     }
   }
 
@@ -149,12 +171,20 @@ export class SupabaseAuthGateway implements AuthGateway {
       });
 
       if (result.error) {
-        return err(new AuthGatewayError("Supabase password recovery request failed"));
+        return err(
+          new AuthGatewayError(
+            `Supabase password recovery request failed (${formatAuthError(result.error)})`,
+          ),
+        );
       }
 
       return ok(undefined);
-    } catch {
-      return err(new AuthGatewayError("Supabase password recovery request failed"));
+    } catch (error) {
+      return err(
+        new AuthGatewayError(
+          `Supabase password recovery request failed (${formatUnknownError(error)})`,
+        ),
+      );
     }
   }
 
@@ -171,8 +201,12 @@ export class SupabaseAuthGateway implements AuthGateway {
       }
 
       return ok(undefined);
-    } catch {
-      return err(new AuthGatewayError("Supabase password update failed"));
+    } catch (error) {
+      return err(
+        new AuthGatewayError(
+          `Supabase password update failed (${formatUnknownError(error)})`,
+        ),
+      );
     }
   }
 
@@ -181,12 +215,20 @@ export class SupabaseAuthGateway implements AuthGateway {
       const result = await this.client.auth.signOut();
 
       if (result.error) {
-        return err(new AuthGatewayError("Supabase sign-out failed"));
+        return err(
+          new AuthGatewayError(
+            `Supabase sign-out failed (${formatAuthError(result.error)})`,
+          ),
+        );
       }
 
       return ok(undefined);
-    } catch {
-      return err(new AuthGatewayError("Supabase sign-out failed"));
+    } catch (error) {
+      return err(
+        new AuthGatewayError(
+          `Supabase sign-out failed (${formatUnknownError(error)})`,
+        ),
+      );
     }
   }
 
@@ -195,12 +237,20 @@ export class SupabaseAuthGateway implements AuthGateway {
       const result = await this.client.auth.signOut({ scope: "local" });
 
       if (result.error) {
-        return err(new AuthGatewayError("Supabase current-session sign-out failed"));
+        return err(
+          new AuthGatewayError(
+            `Supabase current-session sign-out failed (${formatAuthError(result.error)})`,
+          ),
+        );
       }
 
       return ok(undefined);
-    } catch {
-      return err(new AuthGatewayError("Supabase current-session sign-out failed"));
+    } catch (error) {
+      return err(
+        new AuthGatewayError(
+          `Supabase current-session sign-out failed (${formatUnknownError(error)})`,
+        ),
+      );
     }
   }
 
@@ -220,8 +270,12 @@ export class SupabaseAuthGateway implements AuthGateway {
       }
 
       return ok(toAuthenticatedUserRecord(result.data.user));
-    } catch {
-      return err(new AuthGatewayError("Supabase code exchange failed"));
+    } catch (error) {
+      return err(
+        new AuthGatewayError(
+          `Supabase code exchange failed (${formatUnknownError(error)})`,
+        ),
+      );
     }
   }
 
@@ -236,7 +290,11 @@ export class SupabaseAuthGateway implements AuthGateway {
           return ok(null);
         }
 
-        return err(new AuthGatewayError("Supabase user lookup failed"));
+        return err(
+          new AuthGatewayError(
+            `Supabase user lookup failed (${formatAuthError(result.error)})`,
+          ),
+        );
       }
 
       if (!result.data.user) {
@@ -244,8 +302,12 @@ export class SupabaseAuthGateway implements AuthGateway {
       }
 
       return ok(toAuthenticatedUserRecord(result.data.user));
-    } catch {
-      return err(new AuthGatewayError("Supabase user lookup failed"));
+    } catch (error) {
+      return err(
+        new AuthGatewayError(
+          `Supabase user lookup failed (${formatUnknownError(error)})`,
+        ),
+      );
     }
   }
 }

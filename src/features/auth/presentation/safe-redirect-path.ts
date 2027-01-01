@@ -1,6 +1,8 @@
-const FALLBACK_PATH = "/";
+import { routes } from "@/shared/presentation/routes";
+
+const DEFAULT_FALLBACK_PATH = routes.dashboard();
 const PLACEHOLDER_ORIGIN = "https://spendy.invalid";
-const AUTH_CALLBACK_PATH = "/auth/callback";
+const AUTH_CALLBACK_PATH = routes.auth.callback();
 const CONTROL_CHARACTER_PATTERN = /[\u0000-\u001f\u007f]/;
 const ENCODED_BACKSLASH_PATTERN = /%5c/i;
 
@@ -40,9 +42,9 @@ function isAuthCallbackPath(pathname: string): boolean {
   );
 }
 
-export function resolveSafeRedirectPath(value: string | null): string {
+export function resolveSafeInternalPath(value: string | null): string | null {
   if (value === null || value.trim().length === 0) {
-    return FALLBACK_PATH;
+    return null;
   }
 
   if (
@@ -52,14 +54,14 @@ export function resolveSafeRedirectPath(value: string | null): string {
     ENCODED_BACKSLASH_PATTERN.test(value) ||
     CONTROL_CHARACTER_PATTERN.test(value)
   ) {
-    return FALLBACK_PATH;
+    return null;
   }
 
   let parsedUrl: URL;
   try {
     parsedUrl = new URL(value, PLACEHOLDER_ORIGIN);
   } catch {
-    return FALLBACK_PATH;
+    return null;
   }
 
   if (
@@ -67,15 +69,22 @@ export function resolveSafeRedirectPath(value: string | null): string {
     !parsedUrl.pathname.startsWith("/") ||
     parsedUrl.pathname.startsWith("//")
   ) {
-    return FALLBACK_PATH;
+    return null;
   }
 
   if (
     hasRepeatedSlashes(parsedUrl.pathname) ||
     isAuthCallbackPath(parsedUrl.pathname)
   ) {
-    return FALLBACK_PATH;
+    return null;
   }
 
   return `${parsedUrl.pathname}${parsedUrl.search}${parsedUrl.hash}`;
+}
+
+export function resolveSafeRedirectPath(
+  value: string | null,
+  fallbackPath: string = DEFAULT_FALLBACK_PATH,
+): string {
+  return resolveSafeInternalPath(value) ?? fallbackPath;
 }
