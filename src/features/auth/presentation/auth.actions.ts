@@ -77,13 +77,11 @@ function resolveLoginFormError(error: unknown): LoginFormError {
   return "generic";
 }
 
-function logUnexpectedFailure(operation: string, error: unknown): void {
+function logUnexpectedFailure(operation: string): void {
   observability.error("Auth action failed", {
     feature: "auth",
     operation,
-    errorName: error instanceof Error ? error.name : "UnknownError",
-    errorMessage:
-      error instanceof Error ? error.message : "Unexpected auth action failure",
+    errorCode: "UNEXPECTED_ERROR",
   });
 }
 
@@ -121,8 +119,8 @@ async function executeLoginAction(
   try {
     const container = await createAuthContainer();
     loginOutput = await container.loginWithPasswordUseCase.execute(parsed.data);
-  } catch (error) {
-    logUnexpectedFailure("login_action", error);
+  } catch {
+    logUnexpectedFailure("login_action");
     return { status: "error", formError: "generic" };
   }
 
@@ -151,8 +149,8 @@ export async function logoutAction(
   try {
     const container = await createAuthContainer();
     logoutOutput = await container.logoutUseCase.execute();
-  } catch (error) {
-    logUnexpectedFailure("logout_action", error);
+  } catch {
+    logUnexpectedFailure("logout_action");
     return { status: "error" };
   }
 

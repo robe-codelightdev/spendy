@@ -88,7 +88,7 @@ Split into small, independently reviewable changes:
 ### 1.6 Password recovery flow — `phase-1-6-password-recovery`
 
 - [ ] Recovery and reset-password messages in the `auth` i18n namespace for `es` and `en`.
-- [ ] Recovery Zod schema, Server Action, and mobile-first form following the prototype's recover card at `auth/recover/page.tsx`, sending the recovery link through the auth callback with `next=/reset-password`.
+- [ ] Recovery Zod schema, Server Action, and mobile-first form following the prototype's recover card at `auth/recover/page.tsx`, sending the recovery link through the auth callback with `next=/auth/reset-password`.
 - [ ] Reset-password Zod schema, Server Action using `UpdatePasswordUseCase`, and mobile-first form at `auth/reset-password/page.tsx`.
 - [ ] Unit tests for schemas/actions and full recovery flow verification.
 

@@ -16,6 +16,7 @@ type LoginFormProps = {
 export function LoginForm({ callbackErrorMessage, nextPath }: LoginFormProps) {
   const t = useTranslations("auth");
   const [showPassword, setShowPassword] = useState(false);
+  const [email, setEmail] = useState("");
   const [state, formAction, isPending] = useActionState(
     loginAction,
     initialState,
@@ -63,6 +64,8 @@ export function LoginForm({ callbackErrorMessage, nextPath }: LoginFormProps) {
           autoComplete="email"
           inputMode="email"
           placeholder={t("login.emailPlaceholder")}
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
           disabled={isPending}
           aria-invalid={emailError ? true : undefined}
           aria-describedby={emailError ? "login-email-error" : undefined}

@@ -232,7 +232,9 @@ describe("loginAction", () => {
   });
 
   it("maps unexpected failures to a generic error without logging credentials", async () => {
-    loginExecuteMock.mockRejectedValue(new Error("unexpected failure"));
+    loginExecuteMock.mockRejectedValue(
+      new Error("unexpected failure with super-secret-password"),
+    );
 
     const result = await loginAction(
       INITIAL_STATE,
@@ -243,16 +245,16 @@ describe("loginAction", () => {
     );
 
     expect(result).toEqual({ status: "error", formError: "generic" });
-    expect(observabilityErrorMock).toHaveBeenCalledWith(
-      "Auth action failed",
-      expect.objectContaining({
-        feature: "auth",
-        operation: "login_action",
-        errorName: "Error",
-      }),
-    );
+    expect(observabilityErrorMock).toHaveBeenCalledWith("Auth action failed", {
+      feature: "auth",
+      operation: "login_action",
+      errorCode: "UNEXPECTED_ERROR",
+    });
     expect(JSON.stringify(observabilityErrorMock.mock.calls)).not.toContain(
       "super-secret-password",
+    );
+    expect(JSON.stringify(observabilityErrorMock.mock.calls)).not.toContain(
+      "unexpected failure",
     );
   });
 });

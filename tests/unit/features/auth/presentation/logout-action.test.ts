@@ -85,14 +85,14 @@ describe("logoutAction", () => {
 
     expect(result).toEqual({ status: "error" });
     expect(JSON.stringify(result)).not.toContain("secret-token");
-    expect(redirectMock).not.toHaveBeenCalled();
-    expect(observabilityErrorMock).toHaveBeenCalledWith(
-      "Auth action failed",
-      expect.objectContaining({
-        feature: "auth",
-        operation: "logout_action",
-        errorName: "Error",
-      }),
+    expect(JSON.stringify(observabilityErrorMock.mock.calls)).not.toContain(
+      "secret-token",
     );
+    expect(redirectMock).not.toHaveBeenCalled();
+    expect(observabilityErrorMock).toHaveBeenCalledWith("Auth action failed", {
+      feature: "auth",
+      operation: "logout_action",
+      errorCode: "UNEXPECTED_ERROR",
+    });
   });
 });

@@ -82,8 +82,9 @@ describe("GET /auth/callback", () => {
   });
 
   it("runs the callback use case within the request observability context", async () => {
+    let observedRequestId: string | undefined;
     completeAuthCallbackExecuteMock.mockImplementation(async () => {
-      expect(getRequestIdFromContext()).toBe("request-123");
+      observedRequestId = getRequestIdFromContext();
       return ok(USER);
     });
     const request = new NextRequest(
@@ -93,6 +94,7 @@ describe("GET /auth/callback", () => {
 
     await GET(request);
 
+    expect(observedRequestId).toBe("request-123");
     expect(getRequestIdFromContext()).toBeUndefined();
   });
 

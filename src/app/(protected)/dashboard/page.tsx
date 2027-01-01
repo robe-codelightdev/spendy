@@ -1,10 +1,13 @@
 import { getTranslations } from "next-intl/server";
 
 import { LogoutForm } from "@/features/auth/presentation/logout-form";
+import { requireAuthenticatedUser } from "@/features/auth/presentation/require-authenticated-user";
+import { routes } from "@/shared/presentation/routes";
 
 export const instant = false;
 
 export default async function DashboardPage() {
+  await requireAuthenticatedUser(routes.dashboard());
   const t = await getTranslations("auth");
 
   return (
