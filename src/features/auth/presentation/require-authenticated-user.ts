@@ -1,3 +1,4 @@
+import { io } from "next/cache";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 
@@ -10,6 +11,7 @@ import { resolveSafeInternalPath } from "./safe-redirect-path";
 
 export const getOptionalAuthenticatedUser = cache(
   async (): Promise<AuthUser | null> => {
+    await io();
     try {
       const container = await createAuthContainer();
       const result = await container.getAuthenticatedUserUseCase.execute();

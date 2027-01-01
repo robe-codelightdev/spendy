@@ -98,13 +98,14 @@ describe("createAuthContainer", () => {
     expect(clients[0]).not.toBe(clients[1]);
   });
 
-  it("returns all six auth use cases", async () => {
+  it("returns all seven auth use cases", async () => {
     const container = await createAuthContainer();
 
     expect(Object.keys(container).sort()).toEqual([
       "completeAuthCallbackUseCase",
       "getAuthenticatedUserUseCase",
       "loginWithPasswordUseCase",
+      "logoutCurrentSessionUseCase",
       "logoutUseCase",
       "requestPasswordResetUseCase",
       "updatePasswordUseCase",
@@ -184,6 +185,16 @@ describe("createAuthContainer", () => {
     expect(isOk(result)).toBe(true);
   });
 
+  it("wires current-session logout through the container gateway", async () => {
+    const container = await createAuthContainer();
+    clients[0].auth.signOut.mockResolvedValue({ error: null });
+
+    const result = await container.logoutCurrentSessionUseCase.execute();
+
+    expect(clients[0].auth.signOut).toHaveBeenCalledWith({ scope: "local" });
+    expect(isOk(result)).toBe(true);
+  });
+
   it("wires password reset request through the container gateway", async () => {
     const container = await createAuthContainer();
     clients[0].auth.resetPasswordForEmail.mockResolvedValue({
@@ -203,12 +214,13 @@ describe("createAuthContainer", () => {
     expect(isOk(result)).toBe(true);
   });
 
-  it("wires password update through the container gateway", async () => {
+  it("wires password update and other-session revocation through the container gateway", async () => {
     const container = await createAuthContainer();
     clients[0].auth.updateUser.mockResolvedValue({
       data: { user: USER },
       error: null,
     });
+    clients[0].auth.signOut.mockResolvedValue({ error: null });
 
     const result = await container.updatePasswordUseCase.execute({
       password: "new-secret-password",
@@ -217,6 +229,7 @@ describe("createAuthContainer", () => {
     expect(clients[0].auth.updateUser).toHaveBeenCalledWith({
       password: "new-secret-password",
     });
+    expect(clients[0].auth.signOut).toHaveBeenCalledWith({ scope: "others" });
     expect(isOk(result)).toBe(true);
   });
 

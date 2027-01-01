@@ -13,6 +13,8 @@ spendy/
 │   │   ├── auth/
 │   │   │   ├── layout.tsx          # Centered mobile-first auth shell
 │   │   │   ├── login/page.tsx      # /auth/login
+│   │   │   ├── recover/page.tsx    # /auth/recover
+│   │   │   ├── reset-password/page.tsx # /auth/reset-password
 │   │   │   └── callback/route.ts   # /auth/callback route handler
 │   │   ├── (protected)/
 │   │   │   ├── layout.tsx          # Server-verified auth guard + minimal shell
@@ -47,6 +49,7 @@ spendy/
 │       │   ├── routes.ts           # Callable internal route builders
 │       │   └── components/         # Shared form primitives (TextField, PasswordField, FormMessage)
 │       ├── infrastructure/
+│       │   ├── app-url.ts          # Validated APP_URL origin helper for absolute links
 │       │   ├── request-pathname.ts # Internal x-pathname header contract
 │       │   ├── db/                 # Drizzle client, schema.ts, audit-columns.ts, migrations/
 │       │   ├── supabase/           # Public config, browser/server clients & proxy session refresh
@@ -122,7 +125,7 @@ spendy/
 
 ## Route Contract & Auth UI (Phase 1.5)
 
-- `src/shared/presentation/routes.ts`: canonical callable internal route builders (`routes.home()`, `routes.auth.login({ error?, next? })`, `routes.auth.callback({ code?, next? })`, `routes.dashboard()`) returning relative paths with encoded query parameters and empty-value omission; `encodeRouteSegment` provides percent-encoding for future dynamic segments. Route folders remain literal under `src/app/`.
+- `src/shared/presentation/routes.ts`: canonical callable internal route builders (`routes.home()`, `routes.auth.login({ error?, next? })`, `routes.auth.recover()`, `routes.auth.resetPassword()`, `routes.auth.callback({ code?, next? })`, `routes.dashboard()`) returning relative paths with encoded query parameters and empty-value omission; `encodeRouteSegment` provides percent-encoding for future dynamic segments. Route folders remain literal under `src/app/`.
 - `src/app/layout.tsx` and `src/app/globals.css`: root layout with Plus Jakarta Sans (`next/font/google`), Spendy metadata, `NextIntlClientProvider` with messages, and semantic dark tokens/radii derived from the prototype palette (`surface`, `surface-container`, `on-surface`, `primary`, `outline-variant`, `error`, etc.). `src/app/auth/layout.tsx` provides the centered mobile-first auth shell (route handlers such as `/auth/callback` are not wrapped by it).
 - `src/shared/infrastructure/i18n/messages/{es,en}/auth.json`: `auth` namespace covering login labels/validation/errors, callback error codes plus generic fallback, dashboard placeholder, and logout copy. `common.json` holds shared brand/welcome copy plus shared `showPassword`/`hidePassword` toggle labels.
 - `src/features/auth/presentation/login.schema.ts`: Zod schema trimming and bounding email and requiring a non-empty bounded password; validation issues return stable message keys for localized form feedback.
@@ -140,6 +143,18 @@ spendy/
 - `src/shared/presentation/components/password-field.tsx`: `PasswordField` composes `TextField` with a show/hide visibility toggle (`aria-pressed`) and reads its accessible `aria-label` from the `common` namespace (`showPassword`/`hidePassword`); the rest of its copy remains caller-provided.
 - `src/shared/presentation/components/form-message.tsx`: `FormMessage` renders the shared `role="alert"` form/callback error banner or `null` when no message is provided.
 - Shared form components are presentational and translation-agnostic for feature copy: labels, placeholders, and already-translated error messages are passed as props, while feature validation keys stay in each feature's i18n namespace.
+
+## Password Recovery Flow (Phase 1.7)
+
+- `src/shared/infrastructure/app-url.ts`: exports `getAppOrigin()`, which requires a non-blank `APP_URL` environment variable, accepts only absolute `http(s)` URLs with no credentials, path, query, or hash, and returns the normalized origin. `APP_URL` must be documented in deployment/local environments and the Supabase Auth Redirect URLs allowlist must allow `<APP_URL>/auth/callback` including the `next` query parameter.
+- `src/features/auth/presentation/password-recovery-redirect.ts`: exports `buildPasswordRecoveryRedirectUrl(appOrigin)`, composing the validated origin with `routes.auth.callback({ next: routes.auth.resetPassword() })` to produce the absolute recovery redirect URL.
+- `src/app/auth/recover/page.tsx` and `src/features/auth/presentation/recover-form.tsx`: public `/auth/recover` route (`instant = false`) that redirects verified visitors via `redirectAuthenticatedVisitor`, renders the prototype-aligned recovery card with the shared `TextField`/`FormMessage` components, and shows a neutral `role="status"` confirmation that does not reveal account existence plus a link back to `/auth/login`. The login page includes the localized link to this route.
+- `src/features/auth/presentation/recover.schema.ts`: Zod schema trimming and validating a required email with maximum length 254 and stable message keys (`emailRequired`, `invalidEmail`).
+- `src/features/auth/presentation/auth.actions.ts`: `requestPasswordResetAction` validates input, builds the redirect URL from `getAppOrigin()`, invokes `createAuthContainer().requestPasswordResetUseCase.execute({ email, redirectTo })`, returns a neutral success state or a safe generic failure, and never logs emails or recovery links.
+- `src/app/auth/reset-password/page.tsx` and `src/features/auth/presentation/reset-password-form.tsx`: `/auth/reset-password` route (`instant = false`) verifies the session with `getOptionalAuthenticatedUser()` without redirecting authenticated recovery sessions; without a verified session it shows an invalid/expired-link state with a CTA to `/auth/recover`, while a verified session gets the new-password form using `PasswordField` with `autoComplete="new-password"` and an expired-link CTA on action failure.
+- `src/features/auth/presentation/reset-password.schema.ts`: Zod schema requiring `newPassword` and `confirmPassword`, both bounded to 256 characters, without trimming, and requiring an exact match; password strength remains enforced by Supabase.
+- `src/features/auth/presentation/auth.actions.ts`: `resetPasswordAction` re-verifies the session with `getOptionalAuthenticatedUser()` and fails closed with `expiredLink` when absent, calls `updatePasswordUseCase.execute({ password })`, maps `WeakPasswordError` to `weakPassword`, `SamePasswordError` to `samePassword`, `ReauthenticationRequiredError` to `reauthenticationRequired` after clearing the current session locally with `LogoutCurrentSessionUseCase`, other `AuthenticationFailedError` cases to `expiredLink`, and gateway/unexpected failures to `generic`, keeps the recovery session on success, and redirects to `/dashboard` without logging passwords. `UpdatePasswordUseCase` revokes other sessions with `signOut({ scope: "others" })` after a successful password update and logs revocation failures without failing the update.
+- `src/shared/infrastructure/i18n/messages/{es,en}/auth.json`: adds `login.forgotPassword`, `recover`, and `resetPassword` groups and generalizes callback link-failure copy so it applies to both sign-in and recovery links.
 
 ## Related Documentation
 

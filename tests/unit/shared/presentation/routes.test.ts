@@ -5,6 +5,8 @@ import { encodeRouteSegment, routes } from "@/shared/presentation/routes";
 describe("routes", () => {
   it("returns canonical paths for static routes", () => {
     expect(routes.home()).toBe("/");
+    expect(routes.auth.recover()).toBe("/auth/recover");
+    expect(routes.auth.resetPassword()).toBe("/auth/reset-password");
     expect(routes.auth.callback()).toBe("/auth/callback");
     expect(routes.dashboard()).toBe("/dashboard");
   });
@@ -45,6 +47,8 @@ describe("routes", () => {
     const paths = [
       routes.home(),
       routes.auth.login({ next: "https://evil.example" }),
+      routes.auth.recover(),
+      routes.auth.resetPassword(),
       routes.auth.callback({ code: "code" }),
       routes.dashboard(),
     ];

@@ -5,6 +5,7 @@ import { createSupabaseServerClient } from "@/shared/infrastructure/supabase/ser
 import { CompleteAuthCallbackUseCase } from "../application/use-cases/complete-auth-callback.use-case";
 import { GetAuthenticatedUserUseCase } from "../application/use-cases/get-authenticated-user.use-case";
 import { LoginWithPasswordUseCase } from "../application/use-cases/login-with-password.use-case";
+import { LogoutCurrentSessionUseCase } from "../application/use-cases/logout-current-session.use-case";
 import { LogoutUseCase } from "../application/use-cases/logout.use-case";
 import { RequestPasswordResetUseCase } from "../application/use-cases/request-password-reset.use-case";
 import { UpdatePasswordUseCase } from "../application/use-cases/update-password.use-case";
@@ -29,7 +30,13 @@ export async function createAuthContainer() {
       observability,
     ),
     logoutUseCase: new LogoutUseCase(authGateway),
+    logoutCurrentSessionUseCase: new LogoutCurrentSessionUseCase(
+      authGateway,
+    ),
     requestPasswordResetUseCase: new RequestPasswordResetUseCase(authGateway),
-    updatePasswordUseCase: new UpdatePasswordUseCase(authGateway),
+    updatePasswordUseCase: new UpdatePasswordUseCase(
+      authGateway,
+      observability,
+    ),
   };
 }

@@ -9,6 +9,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { AuthGatewayError } from "@/features/auth/domain/auth-gateway.error";
 import { AuthenticationFailedError } from "@/features/auth/domain/authentication-failed.error";
+import { ReauthenticationRequiredError } from "@/features/auth/domain/reauthentication-required.error";
 import { SamePasswordError } from "@/features/auth/domain/same-password.error";
 import { WeakPasswordError } from "@/features/auth/domain/weak-password.error";
 import { SupabaseAuthGateway } from "@/features/auth/infrastructure/supabase-auth-gateway";
@@ -278,6 +279,28 @@ describe("SupabaseAuthGateway", () => {
       }
     });
 
+    it.each(["reauthentication_needed", "reauthentication_not_valid"])(
+      "maps a %s rejection to a reauthentication-required error",
+      async (code) => {
+        const { auth, gateway } = createGateway();
+        auth.updateUser.mockResolvedValue({
+          data: { user: null },
+          error: new AuthApiError("Reauthentication required", 400, code),
+        });
+
+        const result = await gateway.updatePassword({
+          password: "new-secret-password",
+        });
+
+        expect(isErr(result)).toBe(true);
+        if (isErr(result)) {
+          expect(result.error).toBeInstanceOf(ReauthenticationRequiredError);
+          expect(result.error).toBeInstanceOf(AuthenticationFailedError);
+          expect(result.error.code).toBe("REAUTHENTICATION_REQUIRED");
+        }
+      },
+    );
+
     it("maps a missing session to an authentication failure", async () => {
       const { auth, gateway } = createGateway();
       auth.updateUser.mockResolvedValue({
@@ -428,6 +451,51 @@ describe("SupabaseAuthGateway", () => {
         expect(result.error).toBeInstanceOf(AuthGatewayError);
         expect(result.error.message).toBe(
           "Supabase current-session sign-out failed (name=Error; message=Network down)",
+        );
+      }
+    });
+  });
+
+  describe("signOutOtherSessions", () => {
+    it("signs out all other sessions while keeping the current one", async () => {
+      const { auth, gateway } = createGateway();
+      auth.signOut.mockResolvedValue({ error: null });
+
+      const result = await gateway.signOutOtherSessions();
+
+      expect(auth.signOut).toHaveBeenCalledTimes(1);
+      expect(auth.signOut).toHaveBeenCalledWith({ scope: "others" });
+      expect(isOk(result)).toBe(true);
+    });
+
+    it("maps provider failures to a gateway error", async () => {
+      const { auth, gateway } = createGateway();
+      auth.signOut.mockResolvedValue({
+        error: new AuthApiError("Service unavailable", 503, "unexpected_failure"),
+      });
+
+      const result = await gateway.signOutOtherSessions();
+
+      expect(isErr(result)).toBe(true);
+      if (isErr(result)) {
+        expect(result.error).toBeInstanceOf(AuthGatewayError);
+        expect(result.error.message).toBe(
+          "Supabase other-session sign-out failed (name=AuthApiError; code=unexpected_failure; status=503; message=Service unavailable)",
+        );
+      }
+    });
+
+    it("maps unexpected thrown exceptions to a gateway error", async () => {
+      const { auth, gateway } = createGateway();
+      auth.signOut.mockRejectedValue(new Error("Network down"));
+
+      const result = await gateway.signOutOtherSessions();
+
+      expect(isErr(result)).toBe(true);
+      if (isErr(result)) {
+        expect(result.error).toBeInstanceOf(AuthGatewayError);
+        expect(result.error.message).toBe(
+          "Supabase other-session sign-out failed (name=Error; message=Network down)",
         );
       }
     });

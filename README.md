@@ -66,10 +66,13 @@ cp .env.example .env.local
 
 Required variables:
 
+- `APP_URL` — Public application origin (absolute `http(s)` URL without path, query, or hash; for example `http://localhost:3000`) used to build password recovery callback URLs
 - `NEXT_PUBLIC_SUPABASE_URL` — Supabase project URL
 - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` — Supabase public key
 - `DATABASE_URL` — Supabase Transaction Pooler URL (port `6543`) for Next.js runtime
 - `DIRECT_URL` — Supabase Direct/Session URL (port `5432`) for Drizzle migrations
+
+Configure the Supabase Auth Redirect URLs allowlist so recovery emails can return to the app through `/auth/callback` with its `next` query parameter. For local development with `APP_URL=http://localhost:3000`, allow `http://localhost:3000/auth/callback` including the `next` query parameter (for example with the Supabase wildcard pattern `http://localhost:3000/auth/callback**`, adjusted to your project's allowlist rules), and repeat for the production origin.
 
 ### 4. Run database migrations
 
