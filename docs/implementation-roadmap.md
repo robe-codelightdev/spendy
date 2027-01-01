@@ -76,14 +76,14 @@ Split into small, independently reviewable changes:
 - [x] `src/app/auth/callback/route.ts` exchanging the auth code for a session, provisioning the initial profile, and redirecting to a safe `next` path or the authenticated landing (`/dashboard` as updated in 1.5).
 - [x] Redirect and error handling for callback outcomes, with use-case tests.
 
-### 1.5 Login flow and protected shell — `phase-1-5-login-flow`
+### 1.5 Login flow and protected shell — `phase-1-5-login-flow` (done)
 
-- [ ] Shared callable route builders in `src/shared/presentation/routes.ts` for `/`, `/auth/login`, `/auth/callback`, and `/dashboard` with encoded query parameters and dynamic segment encoding; callback failures redirect to `/auth/login` and success defaults to `/dashboard`.
-- [ ] `auth` i18n namespace (`es`/`en`), semantic UI tokens and Plus Jakarta Sans in `src/app/layout.tsx` / `src/app/globals.css`, centered `src/app/auth/layout.tsx` shell, and minimal protected shell.
-- [ ] Proxy forwards internal `x-pathname` metadata (`pathname + search`, overwriting client values) while remaining free of auth decisions and redirects.
-- [ ] Protected layout guard in `src/app/(protected)/layout.tsx` using the server-verified reusable `requireAuthenticatedUser` helper, `/dashboard` placeholder with logout action/control, and authenticated-visitor redirects from `/` and `/auth/login` to `/dashboard` (public pages fail open on lookup errors).
-- [ ] Login Zod schema, Server Action, and mobile-first form at `src/app/auth/login/page.tsx` with callback error feedback, safe `next` handling, and success redirect to validation target or `/dashboard`; `/` remains the public welcome page.
-- [ ] Documentation updates for the route contract, proxy metadata, protected guard layering, login/logout flow, and roadmap.
+- [x] Shared callable route builders in `src/shared/presentation/routes.ts` for `/`, `/auth/login`, `/auth/callback`, and `/dashboard` with encoded query parameters and dynamic segment encoding; callback failures redirect to `/auth/login` and success defaults to `/dashboard`.
+- [x] `auth` i18n namespace (`es`/`en`), semantic UI tokens and Plus Jakarta Sans in `src/app/layout.tsx` / `src/app/globals.css`, centered `src/app/auth/layout.tsx` shell, and minimal protected shell.
+- [x] Proxy forwards internal `x-pathname` metadata (`pathname + search`, overwriting client values) while remaining free of auth decisions and redirects.
+- [x] Protected layout guard in `src/app/(protected)/layout.tsx` using the server-verified reusable `requireAuthenticatedUser` helper, `/dashboard` placeholder with logout action/control, and authenticated-visitor redirects from `/` and `/auth/login` to `/dashboard` (public pages fail open on lookup errors).
+- [x] Login Zod schema, Server Action, and mobile-first form at `src/app/auth/login/page.tsx` with callback error feedback, safe `next` handling, and success redirect to validation target or `/dashboard`; `/` remains the public welcome page.
+- [x] Documentation updates for the route contract, proxy metadata, protected guard layering, login/logout flow, and roadmap.
 
 ### 1.6 Password recovery flow — `phase-1-6-password-recovery`
 
