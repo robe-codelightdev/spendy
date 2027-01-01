@@ -1,11 +1,13 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 import { useActionState, useState } from "react";
 
 import { FormMessage } from "@/shared/presentation/components/form-message";
 import { PasswordField } from "@/shared/presentation/components/password-field";
 import { TextField } from "@/shared/presentation/components/text-field";
+import { routes } from "@/shared/presentation/routes";
 
 import { loginAction, type LoginActionState } from "./auth.actions";
 
@@ -62,6 +64,15 @@ export function LoginForm({ callbackErrorMessage, nextPath }: LoginFormProps) {
         disabled={isPending}
         error={passwordError ? t(`login.errors.${passwordError}`) : undefined}
       />
+
+      <div className="flex justify-end">
+        <Link
+          href={routes.auth.recover()}
+          className="text-sm font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          {t("login.forgotPassword")}
+        </Link>
+      </div>
 
       <button
         type="submit"

@@ -37,6 +37,8 @@ export const routes = {
   auth: {
     login: (parameters: LoginRouteParameters = {}) =>
       appendQueryParameters("/auth/login", parameters),
+    recover: () => "/auth/recover",
+    resetPassword: () => "/auth/reset-password",
     callback: (parameters: CallbackRouteParameters = {}) =>
       appendQueryParameters("/auth/callback", parameters),
   },
