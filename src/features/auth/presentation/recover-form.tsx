@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useActionState, useState } from "react";
 
+import { Button } from "@/shared/presentation/components/button";
 import { FormMessage } from "@/shared/presentation/components/form-message";
 import { TextField } from "@/shared/presentation/components/text-field";
 
@@ -53,13 +54,9 @@ export function RecoverForm() {
         error={emailError ? t(`recover.errors.${emailError}`) : undefined}
       />
 
-      <button
-        type="submit"
-        disabled={isPending}
-        className="inline-flex w-full items-center justify-center rounded-md bg-primary px-6 py-2.5 text-sm font-semibold text-on-primary transition-colors hover:bg-on-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-60"
-      >
+      <Button type="submit" disabled={isPending} variant="primary" fullWidth>
         {isPending ? t("recover.submitting") : t("recover.submit")}
-      </button>
+      </Button>
     </form>
   );
 }

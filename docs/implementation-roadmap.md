@@ -109,6 +109,16 @@ Split into small, independently reviewable changes:
 
 **Depends on:** Phase 0.
 
+### 1.8 Shared UI primitives — `phase-1-8-shared-ui-components` (done)
+
+- [x] Shared `Button`, `Card`, and `TextLink` primitives under `src/shared/presentation/components/` with preset styles (`primary`, `secondary`, `active` for buttons), native attribute passthrough, and deterministic caller overrides via `tailwind-merge`.
+- [x] Auth composites (`AuthCard`, `AuthHeader`) and refactor of auth pages/forms, logout, and the public welcome CTA to compose the shared primitives with visual and behavior parity.
+- [x] Unit tests for button preset/override resolution and documentation updates for shared UI components and architecture.
+
+**Deliverable:** repeated auth button, card, header, and inline-link patterns are standardized in reusable primitives with customizable presets.
+
+**Depends on:** Phase 1.6 and Phase 1.7.
+
 ## Phase 2 — Profile
 
 Suggested change: `phase-2-profile`

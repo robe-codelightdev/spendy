@@ -1,7 +1,7 @@
-import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
 import { redirectAuthenticatedVisitor } from "@/features/auth/presentation/redirect-authenticated-visitor";
+import { Button } from "@/shared/presentation/components/button";
 import { routes } from "@/shared/presentation/routes";
 
 export const instant = false;
@@ -24,12 +24,9 @@ export default async function Home() {
           {t("welcome.description")}
         </p>
       </div>
-      <Link
-        href={routes.auth.login()}
-        className="inline-flex items-center justify-center rounded-md bg-primary px-6 py-2.5 text-sm font-semibold text-on-primary transition-colors hover:bg-on-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-      >
+      <Button href={routes.auth.login()} variant="primary">
         {t("welcome.signIn")}
-      </Link>
+      </Button>
     </main>
   );
 }
