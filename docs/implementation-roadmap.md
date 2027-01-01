@@ -121,12 +121,54 @@ Split into small, independently reviewable changes:
 
 ## Phase 2 — Profile
 
-Suggested change: `phase-2-profile`
+Split into small, independently reviewable changes:
 
-- [ ] `profile` feature slice: read/update profile (`full_name`, `avatar_url`, `theme`, `locale`, `timezone`, `base_currency_id`).
-- [ ] Avatar upload to Supabase Storage (`avatars/{uid}/*`) with RLS.
-- [ ] Base settings screen (`settings/page.tsx`).
-- [ ] Enforce immutable `base_currency_id` after profile creation.
+### 2.1 Profile core — `phase-2-1-profile-core`
+
+- [ ] `profile` domain entity/value objects and errors, including allowed theme/locale values, IANA `timezone` validation, and field bounds.
+- [ ] `ProfileRepository` port, `GetProfile` / `UpdateProfile` use cases with DTOs, and rejection of `base_currency_id` mutation in the domain/use-case layer.
+- [ ] `DrizzleProfileRepository` with audit column updates (`updated_at`, `updated_by`) and `profile.container.ts` wiring.
+- [ ] Unit tests for profile domain rules, use cases with in-memory fakes, repository behavior, and container.
+
+**Depends on:** Phase 1.
+
+### 2.2 Base currency immutability — `phase-2-2-base-currency-immutability`
+
+- [ ] SQL migration enforcing `profiles.base_currency_id` immutability (and protecting other immutable profile columns such as `id`, `email`, and creation audit fields) against direct authenticated updates.
+- [ ] Verification of the migration and updated schema/security documentation for profile immutability.
+
+**Depends on:** Phase 2.1.
+
+### 2.3 Profile settings screen — `phase-2-3-profile-settings`
+
+- [ ] Route builder and protected route `/settings`, i18n namespace/messages (`es`/`en`), and feature flag checks at page/action entry boundaries.
+- [ ] Mobile-first settings screen with profile header/edit for `full_name`, preferences for `theme`, `locale`, and `timezone`, read-only locked `base_currency_id` with explanatory copy, and the existing logout control.
+- [ ] Zod schema and Server Action for profile updates with safe validation/error mapping and audit actor wiring.
+- [ ] Unit tests for schema, action, route builders, and messages; documentation updates.
+
+Catalog navigation links (categories, payment methods, currencies) are deferred to Phase 3 so settings never link to missing routes.
+
+**Depends on:** Phase 2.1 and 2.2.
+
+### 2.4 Avatar upload — `phase-2-4-avatar-storage`
+
+- [ ] Supabase Storage `avatars` bucket and RLS policy restricting objects to `avatars/{auth.uid()}/*`, with the read-access model documented.
+- [ ] Avatar storage port/adapter, server-side MIME/size validation, upload/replace flow, and `avatar_url` persistence through the profile use case.
+- [ ] Avatar UI with image preview, initials fallback, upload/replace states, and tests for validation, storage behavior, and error mapping.
+- [ ] Security documentation updates for Storage policies and upload constraints.
+
+**Depends on:** Phase 2.3.
+
+### 2.5 Preferences applied — `phase-2-5-preferences-applied`
+
+- [ ] Resolve the request locale from the authenticated user profile in i18n request configuration, falling back to `es` for unauthenticated/public requests.
+- [ ] Apply the persisted profile theme to the root document (e.g. `next-themes`) so the settings toggle takes effect across the app.
+- [ ] Refresh/revalidate after preference updates and update Phase 6 scope to remove duplicated theme/i18n work.
+- [ ] Unit tests for locale resolution and verification of theme/locale switching; documentation updates.
+
+**Depends on:** Phase 2.3.
+
+**Deliverable:** users can view and edit their profile and preferences, upload an avatar, rely on an immutable base currency, and see locale/theme changes applied across the protected app; base-currency immutability is enforced in both use cases and the database.
 
 **Depends on:** Phase 1.
 
@@ -137,7 +179,7 @@ Suggested change: `phase-3-catalogs`
 - [ ] `catalogs` feature slice: `categories` CRUD with soft-delete, `icon_key`, `color`, `sort_order`, `default_budget_cents`.
 - [ ] `payment_methods` CRUD with soft-delete.
 - [ ] Default categories and payment methods seed on profile creation/onboarding.
-- [ ] Catalogs settings screen (`settings/catalogs/page.tsx`).
+- [ ] Catalogs settings screen (`settings/catalogs/page.tsx`) and catalog navigation links from `/settings`.
 - [ ] `CategoryIconRenderer` semantic icon mapping.
 
 **Depends on:** Phase 2.
@@ -173,7 +215,7 @@ Suggested change: `phase-5-expenses`
 Suggested change: `phase-6-app-shell`
 
 - [ ] Protected navigation shell and mobile-first layout, empty/loading/error states.
-- [ ] Light/dark theme (`next-themes`) persisted in profile.
+- [ ] Theme polish across the protected app shell (persistence and application landed in Phase 2.5).
 - [ ] Complete translations in `es.json` and `en.json`.
 
 **Depends on:** Phases 1–5.
