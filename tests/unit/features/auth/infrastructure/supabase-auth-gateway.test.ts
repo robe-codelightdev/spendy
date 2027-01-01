@@ -411,7 +411,9 @@ describe("SupabaseAuthGateway", () => {
       expect(isErr(result)).toBe(true);
       if (isErr(result)) {
         expect(result.error).toBeInstanceOf(AuthGatewayError);
-        expect(result.error.message).toBe("Supabase current-session sign-out failed");
+        expect(result.error.message).toBe(
+          "Supabase current-session sign-out failed (name=AuthApiError; code=unexpected_failure; status=503; message=Service unavailable)",
+        );
       }
     });
 
@@ -424,7 +426,9 @@ describe("SupabaseAuthGateway", () => {
       expect(isErr(result)).toBe(true);
       if (isErr(result)) {
         expect(result.error).toBeInstanceOf(AuthGatewayError);
-        expect(result.error.message).toBe("Supabase current-session sign-out failed");
+        expect(result.error.message).toBe(
+          "Supabase current-session sign-out failed (name=Error; message=Network down)",
+        );
       }
     });
   });

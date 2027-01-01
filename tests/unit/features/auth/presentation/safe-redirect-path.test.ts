@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { resolveSafeRedirectPath } from "@/features/auth/presentation/safe-redirect-path";
+import {
+  resolveSafeInternalPath,
+  resolveSafeRedirectPath,
+} from "@/features/auth/presentation/safe-redirect-path";
 
 describe("resolveSafeRedirectPath", () => {
   it.each([
@@ -49,7 +52,26 @@ describe("resolveSafeRedirectPath", () => {
     "/settings//catalogs",
     "/settings///catalogs",
     "/settings/%2fcatalogs",
-  ])("falls back to root for unsafe value %j", (value) => {
-    expect(resolveSafeRedirectPath(value)).toBe("/");
+  ])("falls back to dashboard for unsafe value %j", (value) => {
+    expect(resolveSafeRedirectPath(value)).toBe("/dashboard");
   });
+
+  it("allows a caller-specific fallback path", () => {
+    expect(resolveSafeRedirectPath("https://evil.example", "/auth/login")).toBe(
+      "/auth/login",
+    );
+  });
+});
+
+describe("resolveSafeInternalPath", () => {
+  it("returns a validated internal path", () => {
+    expect(resolveSafeInternalPath("/dashboard?tab=x")).toBe("/dashboard?tab=x");
+  });
+
+  it.each([null, "", "   ", "https://evil.example", "//evil.example", "/auth/callback"])(
+    "returns null for missing or unsafe value %j",
+    (value) => {
+      expect(resolveSafeInternalPath(value)).toBeNull();
+    },
+  );
 });

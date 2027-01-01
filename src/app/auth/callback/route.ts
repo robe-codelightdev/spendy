@@ -9,8 +9,10 @@ import { resolveSafeRedirectPath } from "@/features/auth/presentation/safe-redir
 import { createAuthContainer } from "@/features/auth/infrastructure/auth.container";
 import { isErr } from "@/shared/domain/result";
 import { observability } from "@/shared/infrastructure/observability/default-observability";
+import { runWithRequestContext } from "@/shared/infrastructure/observability/request-context";
+import { REQUEST_ID_HEADER, resolveRequestId } from "@/shared/infrastructure/request-id";
+import { routes } from "@/shared/presentation/routes";
 
-const LOGIN_PATH = "/login";
 const PROVIDER_ERROR_CODE_PATTERN = /^[a-z0-9_]{1,64}$/;
 
 function redirectToPath(request: NextRequest, path: string): NextResponse {
@@ -18,7 +20,7 @@ function redirectToPath(request: NextRequest, path: string): NextResponse {
 }
 
 function buildLoginErrorPath(code: AuthCallbackErrorCode): string {
-  return `${LOGIN_PATH}?error=${encodeURIComponent(code)}`;
+  return routes.auth.login({ error: code });
 }
 
 function sanitizeProviderErrorCode(value: string | null): string | undefined {
@@ -38,6 +40,12 @@ function logRouteFailure(context: Record<string, unknown>): void {
 }
 
 export async function GET(request: NextRequest): Promise<NextResponse> {
+  const requestId = resolveRequestId(request.headers.get(REQUEST_ID_HEADER));
+
+  return runWithRequestContext(requestId, () => handleGet(request));
+}
+
+async function handleGet(request: NextRequest): Promise<NextResponse> {
   const code = request.nextUrl.searchParams.get("code")?.trim() ?? "";
   const nextPath = resolveSafeRedirectPath(request.nextUrl.searchParams.get("next"));
   const providerError = request.nextUrl.searchParams.get("error");

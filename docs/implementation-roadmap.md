@@ -73,22 +73,23 @@ Split into small, independently reviewable changes:
 
 ### 1.4 Auth callback route — `phase-1-4-auth-callback` (done)
 
-- [x] `src/app/auth/callback/route.ts` exchanging the auth code for a session, provisioning the initial profile, and redirecting to a safe `next` path or `/`.
+- [x] `src/app/auth/callback/route.ts` exchanging the auth code for a session, provisioning the initial profile, and redirecting to a safe `next` path or the authenticated landing (`/dashboard` as updated in 1.5).
 - [x] Redirect and error handling for callback outcomes, with use-case tests.
 
-### 1.5 Login flow and protected shell — `phase-1-5-login-flow`
+### 1.5 Login flow and protected shell — `phase-1-5-login-flow` (done)
 
-- [ ] `auth` i18n namespace with login, temporary dashboard placeholder, and logout messages in `es` and `en`.
-- [ ] Login Zod schema, Server Action, and mobile-first login form following the prototype design, with route `(auth)/login/page.tsx`, success redirect to `/`, and error feedback.
-- [ ] `(protected)/layout.tsx` auth guard using server-verified `supabase.auth.getUser()`, redirecting unauthenticated users to `/login`.
-- [ ] Minimal protected dashboard placeholder at `(protected)/page.tsx` with a temporary logout Server Action/control.
-- [ ] Documentation updates for the protected layout and logout flow.
+- [x] Shared callable route builders in `src/shared/presentation/routes.ts` for `/`, `/auth/login`, `/auth/callback`, and `/dashboard` with encoded query parameters and dynamic segment encoding; callback failures redirect to `/auth/login` and success defaults to `/dashboard`.
+- [x] `auth` i18n namespace (`es`/`en`), semantic UI tokens and Plus Jakarta Sans in `src/app/layout.tsx` / `src/app/globals.css`, centered `src/app/auth/layout.tsx` shell, and minimal protected shell.
+- [x] Proxy forwards internal `x-pathname` metadata (`pathname + search`, overwriting client values) while remaining free of auth decisions and redirects.
+- [x] Protected layout guard in `src/app/(protected)/layout.tsx` using the server-verified reusable `requireAuthenticatedUser` helper, `/dashboard` placeholder with logout action/control, and authenticated-visitor redirects from `/` and `/auth/login` to `/dashboard` (public pages fail open on lookup errors).
+- [x] Login Zod schema, Server Action, and mobile-first form at `src/app/auth/login/page.tsx` with callback error feedback, safe `next` handling, and success redirect to validation target or `/dashboard`; `/` remains the public welcome page.
+- [x] Documentation updates for the route contract, proxy metadata, protected guard layering, login/logout flow, and roadmap.
 
 ### 1.6 Password recovery flow — `phase-1-6-password-recovery`
 
 - [ ] Recovery and reset-password messages in the `auth` i18n namespace for `es` and `en`.
-- [ ] Recovery Zod schema, Server Action, and mobile-first form following the prototype's recover card at `(auth)/recover/page.tsx`, sending the recovery link through the auth callback with `next=/reset-password`.
-- [ ] Reset-password Zod schema, Server Action using `UpdatePasswordUseCase`, and mobile-first form at `(auth)/reset-password/page.tsx`.
+- [ ] Recovery Zod schema, Server Action, and mobile-first form following the prototype's recover card at `auth/recover/page.tsx`, sending the recovery link through the auth callback with `next=/auth/reset-password`.
+- [ ] Reset-password Zod schema, Server Action using `UpdatePasswordUseCase`, and mobile-first form at `auth/reset-password/page.tsx`.
 - [ ] Unit tests for schemas/actions and full recovery flow verification.
 
 **Deliverable:** users can sign in, reach a protected dashboard placeholder, sign out, recover access through the callback and reset-password flow, complete auth callbacks, and access protected routes guarded server-side by verified Supabase users; profiles are created on first sign-in.
@@ -127,7 +128,7 @@ Suggested change: `phase-4-budgets`
 - [ ] Edit `allocated_amount_cents` only for the current month (per `profile.timezone`).
 - [ ] Reject closed-period mutations with `ClosedBudgetPeriodError`.
 - [ ] Remaining balance from `SUM(base_amount_cents)`.
-- [ ] Dashboard `(protected)/page.tsx` and period navigation (`PeriodProvider`).
+- [ ] Dashboard `(protected)/dashboard/page.tsx` and period navigation (`PeriodProvider`).
 
 **Depends on:** Phase 3 (expense aggregation completes in Phase 5).
 

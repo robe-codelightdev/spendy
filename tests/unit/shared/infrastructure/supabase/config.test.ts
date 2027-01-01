@@ -25,6 +25,20 @@ describe("getSupabasePublicConfig", () => {
     );
   });
 
+  it.each([
+    "https://project.supabase.co/rest/v1/",
+    "https://project.supabase.co/rest/v1",
+    "https://project.supabase.co/?apikey=secret",
+    "not-a-url",
+  ])("rejects an invalid Supabase project URL: %s", (url) => {
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", url);
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "publishable-key");
+
+    expect(() => getSupabasePublicConfig()).toThrow(
+      /NEXT_PUBLIC_SUPABASE_URL must be/,
+    );
+  });
+
   it("throws naming the publishable key when it is blank", () => {
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://project.supabase.co");
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "   ");
