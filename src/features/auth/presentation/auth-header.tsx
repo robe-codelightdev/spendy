@@ -25,17 +25,17 @@ export function AuthHeader({
 }: AuthHeaderProps) {
   return (
     <div className={twMerge("flex flex-col gap-1", className)}>
-      <div
-        className={twMerge(
-          "mb-2 flex h-10 w-10 items-center justify-center rounded-full",
-          iconToneClassNames[tone],
-        )}
-      >
-        <span aria-hidden="true" className="flex items-center justify-center">
-          {icon}
-        </span>
-      </div>
-      <h1 className="text-2xl font-bold tracking-tight text-on-surface">
+      <h1 className="text-2xl font-bold tracking-tight text-on-surface flex items-center gap-3 mb-3">
+        <div
+          className={twMerge(
+            "flex h-10 w-10 items-center justify-center rounded-full",
+            iconToneClassNames[tone],
+          )}
+        >
+          <span aria-hidden="true" className="flex items-center justify-center">
+            {icon}
+          </span>
+        </div>
         {title}
       </h1>
       {description ? (

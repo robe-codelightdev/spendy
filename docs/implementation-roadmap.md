@@ -119,6 +119,17 @@ Split into small, independently reviewable changes:
 
 **Depends on:** Phase 1.6 and Phase 1.7.
 
+### 1.9 Brand logo and favicon — `phase-1-9-brand-logo-and-favicon` (done)
+
+- [x] Add the supplied SVG brand assets: the full logo and the `$` isotipo, keeping the wordmark color driven by `currentColor`/semantic foreground tokens so it adapts to light and dark themes, while the isotipo keeps its brand green; decide and document whether the same green works in both themes or needs a dedicated theme-aware brand-green token based on contrast.
+- [x] Create reusable presentational brand components for the full logo and isotipo, replace the inline login `$` SVG with the shared mark, and use the full logo wherever the brand appears, preserving accessible naming/hiding.
+- [x] Replace the default favicon with the isotipo SVG through Next.js App Router icon metadata, verify the tab icon in browsers, and add unit tests for any variant/token resolution logic.
+- [x] Update architecture/brand documentation and manually verify logo colors, contrast, and favicon in both themes.
+
+**Deliverable:** Spendy uses its own SVG logo with a theme-adaptive wordmark and green `$` isotipo across auth surfaces, and the browser tab shows the isotipo-based favicon instead of the default Next.js icon.
+
+**Depends on:** Phase 1.5 and Phase 1.8.
+
 ## Phase 2 — Profile
 
 Split into small, independently reviewable changes:
