@@ -134,12 +134,12 @@ Split into small, independently reviewable changes:
 
 Split into small, independently reviewable changes:
 
-### 2.1 Profile core — `phase-2-1-profile-core`
+### 2.1 Profile core — `phase-2-1-profile-core` (done)
 
-- [ ] `profile` domain entity/value objects and errors, including allowed theme/locale values, IANA `timezone` validation, and field bounds.
-- [ ] `ProfileRepository` port, `GetProfile` / `UpdateProfile` use cases with DTOs, and rejection of `base_currency_id` mutation in the domain/use-case layer.
-- [ ] `DrizzleProfileRepository` with audit column updates (`updated_at`, `updated_by`) and `profile.container.ts` wiring.
-- [ ] Unit tests for profile domain rules, use cases with in-memory fakes, repository behavior, and container.
+- [x] `profile` domain entity/value objects and errors, including allowed theme/locale values, IANA `timezone` validation, and field bounds.
+- [x] `ProfileRepository` port, `GetProfile` / `UpdateProfile` use cases with DTOs, and rejection of `base_currency_id` mutation in the domain/use-case layer.
+- [x] `DrizzleProfileRepository` with audit column updates (`updated_at`, `updated_by`) and `profile.container.ts` wiring.
+- [x] Unit tests for profile domain rules, use cases with in-memory fakes, repository behavior, and container.
 
 **Depends on:** Phase 1.
 
