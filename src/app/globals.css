@@ -8,6 +8,7 @@
   --surface-container-highest: #24304a;
   --on-surface-variant: #94a3b8;
   --primary: #10b981;
+  --brand: #03ba7b;
   --on-primary: #002113;
   --primary-container: #064e3b;
   --on-primary-container: #6ffbbe;
@@ -31,6 +32,7 @@
   --color-surface-container-highest: var(--surface-container-highest);
   --color-on-surface-variant: var(--on-surface-variant);
   --color-primary: var(--primary);
+  --color-brand: var(--brand);
   --color-on-primary: var(--on-primary);
   --color-primary-container: var(--primary-container);
   --color-on-primary-container: var(--on-primary-container);

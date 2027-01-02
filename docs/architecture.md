@@ -7,6 +7,7 @@ spendy/
 ├── .github/workflows/ci.yml        # Lint, typecheck & Vitest unit tests
 ├── openspec/                       # OpenSpec specs, changes & project.md
 ├── public/
+│   ├── brand/                      # Source/export brand SVGs (logo, isotipo)
 │   └── icons/                      # PWA icons (192x192, 512x512, maskable)
 ├── src/
 │   ├── app/                        # THIN ROUTING LAYER (delegates to features)
@@ -22,7 +23,8 @@ spendy/
 │   │   │   └── ...                 # Future protected routes inherit guard/shell
 │   │   ├── layout.tsx              # Root html/body, Plus Jakarta Sans, i18n provider
 │   │   ├── page.tsx                # / public welcome (verified visitors -> /dashboard)
-│   │   ├── globals.css             # Semantic design tokens & radii
+│   │   ├── globals.css             # Semantic design tokens, brand token & radii
+│   │   ├── icon.svg                # Isotipo SVG favicon (App Router icon convention)
 │   │   ├── manifest.ts             # (planned Phase 7)
 │   │   └── sw.ts                   # (planned Phase 7)
 │   ├── proxy.ts                    # Next.js proxy: session refresh + x-pathname metadata (no auth redirects)
@@ -47,7 +49,7 @@ spendy/
 │       │   └── ports/              # Observability, FeatureFlags, ExchangeRateProvider, Clock
 │       ├── presentation/
 │       │   ├── routes.ts           # Callable internal route builders
-│       │   └── components/         # Shared UI/form primitives (Button, Card, TextLink, TextField, PasswordField, FormMessage)
+│       │   └── components/         # Shared UI/form/brand components (Button, Card, TextLink, BrandLogo, BrandMark, TextField, PasswordField, FormMessage)
 │       ├── infrastructure/
 │       │   ├── app-url.ts          # Validated APP_URL origin helper for absolute links
 │       │   ├── request-pathname.ts # Internal x-pathname header contract
@@ -165,6 +167,15 @@ spendy/
 - Shared UI primitives are presentational and translation-agnostic: content, labels, icons, and accessible names are caller-provided. `TextField`, `PasswordField`, and `FormMessage` remain unchanged.
 - `src/features/auth/presentation/auth-card.tsx`: `AuthCard` composes `Card as="section"` with `w-full max-w-md` and a caller-provided translated `aria-label`; login, recover, and both reset-password states compose it as their card surface.
 - `src/features/auth/presentation/auth-header.tsx`: `AuthHeader` composes the icon circle (`primary` or `error` tone, icon wrapper hidden from assistive technology), semantic `h1` title, and optional description; recover and reset-password compose it, while login keeps its centered brand header. Auth forms and pages use `Button` for primary/secondary actions and button-styled links, and `TextLink` for inline links; logout uses the secondary preset with explicit `sm:w-auto` and danger hover overrides.
+
+## Brand Identity (Phase 1.9)
+
+- `src/app/globals.css`: defines `--brand: #03ba7b` and maps `--color-brand: var(--brand)` for Tailwind utilities such as `text-brand`. The brand green is independent of `--primary` and uses the same default in light and dark themes unless a future theme overrides `--brand` for contrast.
+- `src/shared/presentation/components/brand-artwork.ts`: shared SVG path data, view boxes, and isotipo placement offset extracted from the supplied Spendy logo and isotipo SVGs.
+- `src/shared/presentation/components/brand-logo.tsx`: `BrandLogo` renders the full inline SVG logo with a tight view box, the isotipo using `text-brand`, and the wordmark using `text-on-surface` via `currentColor`, so it adapts to semantic theme changes. It requires a caller-provided `label` exposed as the `role="img"` accessible name, forwards SVG props, merges caller classes through `tailwind-merge`, and has no `"use client"` directive.
+- `src/shared/presentation/components/brand-mark.tsx`: `BrandMark` renders the decorative inline `$` isotipo with default `text-brand` styling, `aria-hidden="true"` default, forwarded SVG props, and `tailwind-merge` class overrides.
+- `src/app/auth/login/page.tsx` and `src/app/page.tsx` compose `BrandLogo` with the translated `common.brandName` label in place of the previous login inline mark/visible brand text and welcome brand-name label.
+- `src/app/icon.svg` is the isotipo SVG served as the browser favicon through the Next.js App Router icon convention; the default `src/app/favicon.ico` is not present. `public/brand/spendy-logo.svg` and `public/brand/spendy-mark.svg` remain self-contained static source/export assets (no unresolved local SVG references), while theme-aware UI renders the inline brand components. `tests/unit/shared/presentation/components/brand-assets.test.ts` guards artwork constants and unresolved SVG references.
 
 ## Related Documentation
 
